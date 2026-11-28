@@ -6,6 +6,28 @@
     background: var(--color-bg);
 }
 
+.hero__connectors {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.hero__connectors line {
+    stroke: var(--color-white);
+    stroke-width: 1.28;
+    stroke-dasharray: 2.5 5.5;
+    stroke-linecap: round;
+    stroke-opacity: 0.92;
+    vector-effect: non-scaling-stroke;
+}
+
+[data-theme="light"] .hero__connectors line {
+    stroke: #ffffff;
+    stroke-opacity: 0.92;
+}
+
 .hero__photo {
     position: absolute;
     inset: 0;
@@ -18,34 +40,64 @@
 
 .hero__intro {
     position: absolute;
-    z-index: 3;
-    top: 1.25rem;
-    left: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.55rem;
+    z-index: 2;
+    top: 21%;
+    left: 50%;
     width: max-content;
-    max-width: 18rem;
+    max-width: 22.5rem;
+    transform: translateX(-50%);
     animation: hero-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero__intro-panel {
+    width: max-content;
+    max-width: 22.5rem;
+}
+
+.hero__intro--draggable .hero__intro-panel {
+    transform: translate(var(--intro-drag-x, 0px), var(--intro-drag-y, 0px));
+}
+
+.hero__intro--draggable .hero__intro-panel {
+    touch-action: none;
+    cursor: grab;
+}
+
+.hero__intro--draggable.is-dragging .hero__intro-panel {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.hero__intro--draggable.is-dragging .hero__resume {
+    pointer-events: none;
 }
 
 .hero__identity {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.45rem;
+    gap: 0.5rem;
     width: 100%;
-    padding: 0.9rem 1.05rem 0.95rem;
+    padding: 1.05rem 1.2rem 1.1rem;
     border: 1px solid var(--color-border);
-    border-radius: 0.4rem;
+    border-radius: 0.55rem;
     background: var(--color-bg-variant);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.hero__hello {
+    margin: 0;
+    color: var(--color-light);
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
 }
 
 .hero__name {
     margin: 0;
     color: var(--color-white);
-    font-size: clamp(1.45rem, 1.7vw, 1.75rem);
+    font-size: clamp(1.72rem, 2.35vw, 2.2rem);
     font-weight: 500;
     letter-spacing: -0.03em;
     line-height: 1.1;
@@ -58,15 +110,16 @@
 .hero__roles {
     margin: 0;
     color: var(--color-light);
-    font-size: 0.9rem;
+    font-size: 1.02rem;
     font-weight: 400;
-    line-height: 1.45;
+    line-height: 1.5;
 }
 
 .hero__resume {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
+    margin-top: 0.35rem;
     justify-content: center;
     gap: 0.4rem;
     width: max-content;
@@ -110,57 +163,109 @@
 .hero__map {
     position: absolute;
     inset: 0;
-    z-index: 2;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.hero__map--draggable .hero__pin {
+    touch-action: none;
+    cursor: pointer;
+    z-index: 3;
+}
+
+.hero__pin--screen {
+    z-index: 4;
+}
+
+.hero__pin.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+    z-index: 4;
 }
 
 .hero__pin {
     position: absolute;
     left: var(--x);
     top: var(--y);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
+    width: 0;
+    height: 0;
+    pointer-events: auto;
+    overflow: visible;
     color: var(--color-white);
-    transform: translate(-0.28rem, -50%);
-    animation: hero-rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
+    animation: hero-pin-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.hero__pin:nth-child(1) { animation-delay: 0.12s; }
-.hero__pin:nth-child(2) { animation-delay: 0.2s; }
-.hero__pin:nth-child(3) { animation-delay: 0.28s; }
-.hero__pin:nth-child(4) { animation-delay: 0.36s; }
-
-.hero__pin--left {
-    flex-direction: row-reverse;
-    transform: translate(calc(-100% + 0.28rem), -50%);
-}
+.hero__pin:nth-child(1) { animation-delay: 0.06s; }
+.hero__pin:nth-child(2) { animation-delay: 0.1s; }
+.hero__pin:nth-child(3) { animation-delay: 0.14s; }
+.hero__pin:nth-child(4) { animation-delay: 0.18s; }
 
 .hero__pin-mark {
-    flex: 0 0 auto;
-    width: 0.55rem;
-    height: 0.55rem;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0.62rem;
+    height: 0.62rem;
+    transform: translate(-50%, -50%);
     border: 1.5px solid var(--color-white);
     border-radius: 50%;
     background: var(--color-bg);
-    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+    transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.hero__pin-label {
+    position: absolute;
+    white-space: nowrap;
+}
+
+/* Dot on right of label */
+.hero__pin--left .hero__pin-label {
+    left: 0;
+    top: 50%;
+    transform: translate(calc(-100% - 0.45rem), -50%);
+}
+
+/* Dot on left of label */
+.hero__pin--right .hero__pin-label {
+    left: calc(0.31rem + 0.45rem);
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Dot below label */
+.hero__pin--top .hero__pin-label {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, calc(-100% - 0.45rem - 0.31rem));
+}
+
+/* Dot above label */
+.hero__pin--bottom .hero__pin-label {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, calc(0.45rem + 0.31rem));
 }
 
 .hero__pin-label {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.05rem;
-    padding: 0.48rem 0.95rem 0.54rem;
+    min-height: 2.28rem;
+    padding: 0.54rem 1.05rem 0.6rem;
     border: 1px solid var(--color-border);
-    border-radius: 0.4rem;
+    border-radius: 0.45rem;
     background: var(--color-bg-variant);
     color: var(--color-white);
-    font-size: 0.92rem;
+    font-size: 1rem;
     font-weight: 400;
     line-height: 1;
     text-align: center;
     white-space: nowrap;
-    transition: color 180ms ease;
+    transition:
+        color 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease;
 }
 
 .hero__pin:hover .hero__pin-label,
@@ -174,7 +279,6 @@
 .hero__pin:focus-visible .hero__pin-mark {
     border-color: var(--color-primary);
     background: var(--color-primary);
-    transform: scale(1.15);
 }
 
 .hero__pin:focus-visible {
@@ -198,21 +302,13 @@
 @keyframes hero-rise {
     from {
         opacity: 0;
-        transform: translateY(0.45rem);
+        transform: translateX(-50%) translateY(0.45rem);
     }
 }
 
-.hero__pin--left {
-    animation-name: hero-rise-left;
-}
-
-@keyframes hero-rise-left {
+@keyframes hero-pin-in {
     from {
         opacity: 0;
-        transform: translate(calc(-100% + 0.28rem), calc(-50% + 0.45rem));
-    }
-    to {
-        transform: translate(calc(-100% + 0.28rem), -50%);
     }
 }
 
@@ -240,7 +336,15 @@
         max-width: none;
         width: auto;
         margin: 1.15rem 1.15rem 0;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid var(--color-border);
+        transform: none;
         animation: none;
+    }
+
+    .hero__intro-panel {
+        width: auto;
+        max-width: none;
     }
 
     .hero__identity {
@@ -249,10 +353,15 @@
         border: 0;
         border-radius: 0;
         background: transparent;
+        box-shadow: none;
+    }
+
+    .hero__hello {
+        font-size: 1.1rem;
     }
 
     .hero__name {
-        font-size: 1.7rem;
+        font-size: 2rem;
     }
 
     .hero__name span {
@@ -260,7 +369,7 @@
     }
 
     .hero__roles {
-        font-size: 0.95rem;
+        font-size: 1.05rem;
     }
 
     .hero__map {
@@ -269,18 +378,27 @@
         display: flex;
         flex-direction: column;
         gap: 0;
-        margin: 0.85rem 1.15rem 1.6rem;
+        margin: 0 1.15rem 1.6rem;
+        border-top: 0;
     }
 
     .hero__pin,
-    .hero__pin--left {
+    .hero__pin--left,
+    .hero__pin--right,
+    .hero__pin--top,
+    .hero__pin--bottom,
+    .hero__pin--screen {
         position: relative;
         top: auto;
         left: auto;
+        display: flex;
         flex-direction: row;
+        align-items: center;
         justify-content: flex-start;
         width: 100%;
+        height: auto;
         min-height: 3.15rem;
+        overflow: visible;
         padding: 0.85rem 0;
         border: 0;
         border-bottom: 1px solid var(--color-border);
@@ -290,33 +408,68 @@
         animation: none;
     }
 
+    .hero__pin:last-child {
+        border-bottom: 0;
+    }
+
     .hero__pin::after {
         content: "→";
         margin-left: auto;
         color: var(--color-primary);
+        transition: transform 200ms ease, color 200ms ease;
     }
 
     .hero__pin-mark {
         display: none;
+        position: static;
+        transform: none;
     }
 
     .hero__pin-label {
+        position: static;
+        transform: none !important;
         padding: 0;
         border: 0;
         background: transparent;
-        font-size: 1.05rem;
+        font-size: 1.12rem;
+        min-height: 0;
+    }
+
+    .hero__pin--screen .hero__pin-label {
+        font-size: 1.12rem;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .hero__pin--screen .hero__pin-mark {
+        margin-top: 0;
+    }
+
+    .hero__pin:hover,
+    .hero__pin:focus-visible {
+        color: var(--color-primary);
     }
 
     .hero__pin:hover .hero__pin-label,
     .hero__pin:focus-visible .hero__pin-label {
         border-color: transparent;
         background: transparent;
+        color: var(--color-primary);
+        transform: none;
+    }
+
+    .hero__pin:hover::after,
+    .hero__pin:focus-visible::after {
+        transform: translateX(3px);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .hero__photo,
     .hero__intro,
+    .hero__connectors line,
     .hero__pin,
     .hero__pin-mark,
     .hero__pin-label {
