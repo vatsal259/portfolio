@@ -44,7 +44,7 @@ const Nav = () => {
   };
 
   return (
-    <div className={`nav${menuOpen ? ' is-open' : ''}`}>
+    <div className={`nav${isHome ? ' nav--home' : ''}${menuOpen ? ' is-open' : ''}`}>
       <div className="container nav__bar">
         <Link
           to="/"

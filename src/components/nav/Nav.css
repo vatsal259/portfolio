@@ -178,6 +178,10 @@
   display: none;
 }
 
+.nav--home {
+  display: none;
+}
+
 @media screen and (max-width: 768px) {
   .nav__bar {
     justify-content: space-between;
