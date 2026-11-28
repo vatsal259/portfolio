@@ -7,10 +7,10 @@ import ThemeToggle from '../theme/ThemeToggle'
 import { useTheme } from '../../theme/useTheme'
 
 const PINS = [
-    { id: 'life', label: 'Work & Life', to: '/work', x: '24%', y: '59.8%', align: 'left' },
-    { id: 'blog', label: 'Blog', to: '/blog', x: '46.5%', y: '79.5%', align: 'bottom' },
-    { id: 'hi', label: 'Say Hi', to: '/contact', x: '75.5%', y: '16%', align: 'top' },
-    { id: 'about', label: 'About Me', to: '/about', x: '82.5%', y: '43.5%', align: 'right' },
+    { id: 'life', label: 'Work & Life', to: '/work', align: 'left' },
+    { id: 'blog', label: 'Blog', to: '/blog', align: 'bottom' },
+    { id: 'hi', label: 'Say Hi', to: '/contact', align: 'top' },
+    { id: 'about', label: 'About Me', to: '/about', align: 'right' },
 ]
 
 const DRAG_THRESHOLD = 6
@@ -42,10 +42,11 @@ const Header = () => {
     const introPanelRef = useRef(null)
     const pinRefs = useRef({})
     const lineNodeRefs = useRef({})
-    const connectorRafRef = useRef(null)
     const dragOffsetRef = useRef(dragOffset)
     const liveDragRef = useRef(false)
-    const [connectorLines, setConnectorLines] = useState([])
+    const connectorSizeRef = useRef({ width: 0, height: 0 })
+    const updateConnectorLinesRef = useRef(() => {})
+    const [connectorsVisible, setConnectorsVisible] = useState(false)
     const [connectorSize, setConnectorSize] = useState({ width: 0, height: 0 })
 
     const computeConnectorLines = useCallback(() => {
@@ -86,38 +87,47 @@ const Header = () => {
         })
     }, [])
 
-    const updateConnectorLines = useCallback(
-        (options = {}) => {
-            const result = computeConnectorLines()
-            if (!result) {
-                setConnectorLines([])
-                return
-            }
+    const paintLiveConnectors = useCallback(() => {
+        const result = computeConnectorLines()
+        if (!result) return
+        paintConnectorLines(result.lines)
+    }, [computeConnectorLines, paintConnectorLines])
 
-            const { heroRect, lines } = result
+    const updateConnectorLines = useCallback(() => {
+        const result = computeConnectorLines()
+        if (!result) {
+            connectorSizeRef.current = { width: 0, height: 0 }
+            setConnectorsVisible(false)
+            setConnectorSize({ width: 0, height: 0 })
+            return
+        }
 
-            if (liveDragRef.current && !options.commit) {
-                paintConnectorLines(lines)
-                return
-            }
+        const { heroRect, lines } = result
+        const width = Math.round(heroRect.width)
+        const height = Math.round(heroRect.height)
+        const sizeChanged =
+            connectorSizeRef.current.width !== width
+            || connectorSizeRef.current.height !== height
 
+        paintConnectorLines(lines)
+        setConnectorsVisible(true)
+
+        if (sizeChanged) {
+            connectorSizeRef.current = { width, height }
             setConnectorSize({ width: heroRect.width, height: heroRect.height })
-            setConnectorLines(lines)
-        },
-        [computeConnectorLines, paintConnectorLines],
-    )
+        }
+    }, [computeConnectorLines, paintConnectorLines])
 
-    const scheduleConnectorUpdate = useCallback(() => {
-        if (connectorRafRef.current != null) return
-        connectorRafRef.current = requestAnimationFrame(() => {
-            connectorRafRef.current = null
-            updateConnectorLines()
-        })
-    }, [updateConnectorLines])
+    updateConnectorLinesRef.current = updateConnectorLines
 
     useLayoutEffect(() => {
-        updateConnectorLines({ commit: true })
+        updateConnectorLines()
     }, [updateConnectorLines, canDrag])
+
+    useLayoutEffect(() => {
+        if (!connectorsVisible) return
+        paintLiveConnectors()
+    }, [connectorsVisible, connectorSize.width, connectorSize.height, paintLiveConnectors])
 
     useLayoutEffect(() => {
         if (liveDragRef.current) return
@@ -133,28 +143,39 @@ const Header = () => {
     }, [pinOffsets])
 
     useEffect(() => {
-        const onResize = () => updateConnectorLines()
-        window.addEventListener('resize', onResize)
-        return () => window.removeEventListener('resize', onResize)
-    }, [updateConnectorLines])
-
-    useEffect(() => {
         const hero = heroRef.current
         if (!hero) return undefined
 
-        const onMotionEnd = (event) => {
-            if (event.target.closest?.('.hero__pin, .hero__intro-panel')) {
-                updateConnectorLines()
-            }
+        let debounceId = null
+        const scheduleLayoutUpdate = () => {
+            window.clearTimeout(debounceId)
+            debounceId = window.setTimeout(() => {
+                updateConnectorLinesRef.current()
+            }, 120)
         }
 
-        hero.addEventListener('animationend', onMotionEnd)
-        hero.addEventListener('transitionend', onMotionEnd)
-        return () => {
-            hero.removeEventListener('animationend', onMotionEnd)
-            hero.removeEventListener('transitionend', onMotionEnd)
+        window.addEventListener('resize', scheduleLayoutUpdate, { passive: true })
+
+        let observer = null
+        if (typeof ResizeObserver !== 'undefined') {
+            observer = new ResizeObserver(scheduleLayoutUpdate)
+            observer.observe(hero)
         }
-    }, [updateConnectorLines])
+
+        const onAnimationEnd = (event) => {
+            if (event.animationName === 'hero-pin-in' || event.animationName === 'hero-rise') {
+                updateConnectorLinesRef.current()
+            }
+        }
+        hero.addEventListener('animationend', onAnimationEnd)
+
+        return () => {
+            window.removeEventListener('resize', scheduleLayoutUpdate)
+            observer?.disconnect()
+            hero.removeEventListener('animationend', onAnimationEnd)
+            window.clearTimeout(debounceId)
+        }
+    }, [])
 
     useEffect(() => {
         const mq = window.matchMedia('(min-width: 769px)')
@@ -167,11 +188,10 @@ const Header = () => {
     const applyIntroDrag = useCallback((x, y) => {
         const panel = introPanelRef.current
         if (!panel) return
-        panel.style.setProperty('--intro-drag-x', `${x}px`)
-        panel.style.setProperty('--intro-drag-y', `${y}px`)
+        panel.style.transform = `translate3d(${x}px, ${y}px, 0)`
         dragOffsetRef.current = { x, y }
-        scheduleConnectorUpdate()
-    }, [scheduleConnectorUpdate])
+        paintLiveConnectors()
+    }, [paintLiveConnectors])
 
     const handlePointerDown = useCallback((event) => {
         if (!canDrag || event.button !== 0) return
@@ -215,11 +235,19 @@ const Header = () => {
         const drag = dragRef.current
         if (!drag || drag.pointerId !== event.pointerId) return
 
+        const panel = introPanelRef.current
+        const { x, y } = dragOffsetRef.current
+        if (panel) {
+            panel.style.removeProperty('transform')
+            panel.style.setProperty('--intro-drag-x', `${x}px`)
+            panel.style.setProperty('--intro-drag-y', `${y}px`)
+        }
+
         liveDragRef.current = false
         dragRef.current = null
         setIsDragging(false)
-        setDragOffset(dragOffsetRef.current)
-        updateConnectorLines({ commit: true })
+        setDragOffset({ x, y })
+        updateConnectorLines()
         if (event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId)
         }
@@ -245,14 +273,10 @@ const Header = () => {
     const applyPinDrag = useCallback((pinId, x, y) => {
         const pinEl = pinRefs.current[pinId]
         if (!pinEl) return
-        pinEl.style.setProperty('--drag-x', `${x}px`)
-        pinEl.style.setProperty('--drag-y', `${y}px`)
-        pinOffsetsRef.current = {
-            ...pinOffsetsRef.current,
-            [pinId]: { x, y },
-        }
-        scheduleConnectorUpdate()
-    }, [scheduleConnectorUpdate])
+        pinEl.style.transform = `translate3d(${x}px, ${y}px, 0)`
+        pinOffsetsRef.current[pinId] = { x, y }
+        paintLiveConnectors()
+    }, [paintLiveConnectors])
 
     const handlePinPointerMove = useCallback((event) => {
         const drag = pinDragRef.current
@@ -284,11 +308,17 @@ const Header = () => {
             blockPinClickRef.current = true
         }
 
+        const pinId = drag.pinId
+        const pinEl = pinRefs.current[pinId]
+        if (pinEl) {
+            pinEl.style.removeProperty('transform')
+        }
+
         liveDragRef.current = false
         pinDragRef.current = null
         setDraggingPinId(null)
         setPinOffsets({ ...pinOffsetsRef.current })
-        updateConnectorLines({ commit: true })
+        updateConnectorLines()
         if (event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId)
         }
@@ -307,9 +337,9 @@ const Header = () => {
                 className="hero__photo"
                 src={ME}
                 alt="Vatsal at a laptop, motorcycle outside the window"
-                onLoad={updateConnectorLines}
+                onLoad={() => updateConnectorLinesRef.current()}
             />
-            {connectorSize.width > 0 && connectorLines.length > 0 && (
+            {connectorsVisible && connectorSize.width > 0 && (
                 <svg
                     className="hero__connectors"
                     aria-hidden
@@ -317,17 +347,14 @@ const Header = () => {
                     height={connectorSize.height}
                     viewBox={`0 0 ${connectorSize.width} ${connectorSize.height}`}
                 >
-                    {connectorLines.map((line) => (
+                    {PINS.map((pin) => (
                         <line
-                            key={line.id}
+                            key={`main-${pin.id}`}
                             ref={(node) => {
-                                if (node) lineNodeRefs.current[line.id] = node
-                                else delete lineNodeRefs.current[line.id]
+                                const key = `main-${pin.id}`
+                                if (node) lineNodeRefs.current[key] = node
+                                else delete lineNodeRefs.current[key]
                             }}
-                            x1={line.x1}
-                            y1={line.y1}
-                            x2={line.x2}
-                            y2={line.y2}
                         />
                     ))}
                 </svg>
@@ -339,10 +366,10 @@ const Header = () => {
                     ref={introPanelRef}
                     className="hero__intro-panel"
                     style={
-                        canDrag
+                        canDrag && !isDragging
                             ? {
-                                '--intro-drag-x': `${(isDragging ? dragOffsetRef.current.x : dragOffset.x)}px`,
-                                '--intro-drag-y': `${(isDragging ? dragOffsetRef.current.y : dragOffset.y)}px`,
+                                '--intro-drag-x': `${dragOffset.x}px`,
+                                '--intro-drag-y': `${dragOffset.y}px`,
                             }
                             : undefined
                     }
@@ -379,7 +406,7 @@ const Header = () => {
                 className={`hero__map${canDrag ? ' hero__map--draggable' : ''}`}
                 aria-label="Primary"
             >
-                {PINS.map(({ id, label, to, x, y, align }) => {
+                {PINS.map(({ id, label, to, align }) => {
                     const dragPin = draggingPinId === id
                     const offset = dragPin ? pinOffsetsRef.current[id] : pinOffsets[id]
                     return (
@@ -389,13 +416,15 @@ const Header = () => {
                             if (node) pinRefs.current[id] = node
                         }}
                         to={to}
-                        className={`hero__pin hero__pin--${align}${dragPin ? ' is-dragging' : ''}`}
-                        style={{
-                            '--x': x,
-                            '--y': y,
-                            '--drag-x': `${offset.x}px`,
-                            '--drag-y': `${offset.y}px`,
-                        }}
+                        className={`hero__pin hero__pin--${id} hero__pin--${align}${dragPin ? ' is-dragging' : ''}`}
+                        style={
+                            dragPin
+                                ? undefined
+                                : {
+                                    '--drag-x': `${offset.x}px`,
+                                    '--drag-y': `${offset.y}px`,
+                                  }
+                        }
                         onPointerDown={(event) => handlePinPointerDown(id, event)}
                         onPointerMove={handlePinPointerMove}
                         onPointerUp={endPinDrag}
