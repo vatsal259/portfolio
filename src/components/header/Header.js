@@ -336,6 +336,8 @@ const Header = () => {
             if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return
             drag.active = true
             liveDragRef.current = true
+            const panel = introPanelRef.current
+            drag.startBox = panel?.getBoundingClientRect() ?? drag.startBox
             applyIntroDrag(x, y)
             setIsDragging(true)
             return
@@ -429,6 +431,8 @@ const Header = () => {
             if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return
             drag.active = true
             liveDragRef.current = true
+            const pinEl = pinRefs.current[drag.pinId]
+            drag.startBox = pinEl?.getBoundingClientRect() ?? drag.startBox
             applyPinDrag(drag.pinId, x, y)
             setDraggingPinId(drag.pinId)
             return
@@ -447,7 +451,10 @@ const Header = () => {
 
         const pinId = drag.pinId
         const pinEl = pinRefs.current[pinId]
+        const { x, y } = pinOffsetsRef.current[pinId] ?? { x: 0, y: 0 }
         if (pinEl) {
+            pinEl.style.setProperty('--drag-x', `${x}px`)
+            pinEl.style.setProperty('--drag-y', `${y}px`)
             pinEl.style.removeProperty('transform')
         }
 

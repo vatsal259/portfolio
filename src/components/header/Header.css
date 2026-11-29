@@ -226,6 +226,12 @@
 }
 
 .hero__pin {
+    --pin-dot-size: 0.62rem;
+    --pin-dot-radius: calc(var(--pin-dot-size) / 2);
+    --pin-label-gap: 0.45rem;
+    /* dot edge → label pill */
+    --pin-dot-to-label: calc(var(--pin-dot-radius) + var(--pin-label-gap));
+
     position: absolute;
     left: var(--x);
     top: var(--y);
@@ -247,8 +253,8 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 0.62rem;
-    height: 0.62rem;
+    width: var(--pin-dot-size);
+    height: var(--pin-dot-size);
     transform: translate(-50%, -50%);
     border: 1.5px solid var(--color-white);
     border-radius: 50%;
@@ -265,12 +271,12 @@
 .hero__pin--left .hero__pin-label {
     left: 0;
     top: 50%;
-    transform: translate(calc(-100% - 0.45rem), -50%);
+    transform: translate(calc(-100% - var(--pin-dot-to-label)), -50%);
 }
 
 /* Dot on left of label */
 .hero__pin--right .hero__pin-label {
-    left: calc(0.31rem + 0.45rem);
+    left: var(--pin-dot-to-label);
     top: 50%;
     transform: translateY(-50%);
 }
@@ -279,14 +285,14 @@
 .hero__pin--top .hero__pin-label {
     left: 50%;
     top: 50%;
-    transform: translate(-50%, calc(-100% - 0.45rem - 0.31rem));
+    transform: translate(-50%, calc(-100% - var(--pin-dot-to-label)));
 }
 
 /* Dot above label */
 .hero__pin--bottom .hero__pin-label {
     left: 50%;
     top: 50%;
-    transform: translate(-50%, calc(0.45rem + 0.31rem));
+    transform: translate(-50%, var(--pin-dot-to-label));
 }
 
 .hero__pin-label {
