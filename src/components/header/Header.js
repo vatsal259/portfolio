@@ -14,9 +14,34 @@ const PINS = [
 ]
 
 const DRAG_THRESHOLD = 6
+const HERO_DRAG_PADDING = 12
 
 const buildPinOffsets = () =>
     Object.fromEntries(PINS.map((pin) => [pin.id, { x: 0, y: 0 }]))
+
+const clampDragOffset = (startBox, heroRect, originX, originY, x, y) => {
+    if (!startBox || !heroRect) return { x, y }
+
+    let dx = x - originX
+    let dy = y - originY
+
+    let left = startBox.left + dx
+    let top = startBox.top + dy
+    let right = startBox.right + dx
+    let bottom = startBox.bottom + dy
+
+    const minLeft = heroRect.left + HERO_DRAG_PADDING
+    const minTop = heroRect.top + HERO_DRAG_PADDING
+    const maxRight = heroRect.right - HERO_DRAG_PADDING
+    const maxBottom = heroRect.bottom - HERO_DRAG_PADDING
+
+    if (left < minLeft) dx += minLeft - left
+    if (right > maxRight) dx -= right - maxRight
+    if (top < minTop) dy += minTop - top
+    if (bottom > maxBottom) dy -= bottom - maxBottom
+
+    return { x: originX + dx, y: originY + dy }
+}
 
 const centerInHero = (element, heroRect) => {
     const rect = element.getBoundingClientRect()
@@ -44,6 +69,7 @@ const Header = () => {
     const lineNodeRefs = useRef({})
     const dragOffsetRef = useRef(dragOffset)
     const liveDragRef = useRef(false)
+    const connectorDragSnapshotRef = useRef(null)
     const connectorSizeRef = useRef({ width: 0, height: 0 })
     const updateConnectorLinesRef = useRef(() => {})
     const [connectorsVisible, setConnectorsVisible] = useState(false)
@@ -92,6 +118,70 @@ const Header = () => {
         if (!result) return
         paintConnectorLines(result.lines)
     }, [computeConnectorLines, paintConnectorLines])
+
+    const buildPinEndsMap = useCallback((lines) =>
+        Object.fromEntries(
+            lines.map((line) => {
+                const pinId = line.id.replace(/^main-/, '')
+                return [pinId, { x: line.x2, y: line.y2 }]
+            }),
+        ), [])
+
+    const paintIntroConnectorDrag = useCallback((x, y, snap) => {
+        const hx = snap.hub0.x + (x - snap.ox)
+        const hy = snap.hub0.y + (y - snap.oy)
+        PINS.forEach((pin) => {
+            const node = lineNodeRefs.current[`main-${pin.id}`]
+            const end = snap.ends[pin.id]
+            if (!node || !end) return
+            node.setAttribute('x1', String(hx))
+            node.setAttribute('y1', String(hy))
+            node.setAttribute('x2', String(end.x))
+            node.setAttribute('y2', String(end.y))
+        })
+    }, [])
+
+    const paintPinConnectorDrag = useCallback((x, y, snap) => {
+        const ex = snap.end0.x + (x - snap.ox)
+        const ey = snap.end0.y + (y - snap.oy)
+        const node = lineNodeRefs.current[`main-${snap.pinId}`]
+        if (!node) return
+        node.setAttribute('x1', String(snap.hub.x))
+        node.setAttribute('y1', String(snap.hub.y))
+        node.setAttribute('x2', String(ex))
+        node.setAttribute('y2', String(ey))
+    }, [])
+
+    const ensureIntroConnectorDragSnapshot = useCallback((x, y) => {
+        if (connectorDragSnapshotRef.current?.type === 'intro') return
+        const result = computeConnectorLines()
+        if (!result?.lines.length) return
+        const hub0 = { x: result.lines[0].x1, y: result.lines[0].y1 }
+        connectorDragSnapshotRef.current = {
+            type: 'intro',
+            ox: x,
+            oy: y,
+            hub0,
+            ends: buildPinEndsMap(result.lines),
+        }
+    }, [buildPinEndsMap, computeConnectorLines])
+
+    const ensurePinConnectorDragSnapshot = useCallback((pinId, x, y) => {
+        const snap = connectorDragSnapshotRef.current
+        if (snap?.type === 'pin' && snap.pinId === pinId) return
+        const result = computeConnectorLines()
+        if (!result) return
+        const line = result.lines.find((entry) => entry.id === `main-${pinId}`)
+        if (!line) return
+        connectorDragSnapshotRef.current = {
+            type: 'pin',
+            pinId,
+            ox: x,
+            oy: y,
+            hub: { x: line.x1, y: line.y1 },
+            end0: { x: line.x2, y: line.y2 },
+        }
+    }, [computeConnectorLines])
 
     const updateConnectorLines = useCallback(() => {
         const result = computeConnectorLines()
@@ -190,20 +280,32 @@ const Header = () => {
         if (!panel) return
         panel.style.transform = `translate3d(${x}px, ${y}px, 0)`
         dragOffsetRef.current = { x, y }
-        paintLiveConnectors()
-    }, [paintLiveConnectors])
+        ensureIntroConnectorDragSnapshot(x, y)
+        const snap = connectorDragSnapshotRef.current
+        if (snap?.type === 'intro') {
+            paintIntroConnectorDrag(x, y, snap)
+        } else {
+            paintLiveConnectors()
+        }
+    }, [
+        ensureIntroConnectorDragSnapshot,
+        paintIntroConnectorDrag,
+        paintLiveConnectors,
+    ])
 
     const handlePointerDown = useCallback((event) => {
         if (!canDrag || event.button !== 0) return
         if (event.target.closest('.hero__resume')) return
 
         const origin = dragOffsetRef.current
+        const panel = introPanelRef.current
         dragRef.current = {
             pointerId: event.pointerId,
             startX: event.clientX,
             startY: event.clientY,
             originX: origin.x,
             originY: origin.y,
+            startBox: panel?.getBoundingClientRect() ?? null,
             active: false,
         }
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -216,8 +318,19 @@ const Header = () => {
         const deltaX = event.clientX - drag.startX
         const deltaY = event.clientY - drag.startY
 
-        const x = drag.originX + deltaX
-        const y = drag.originY + deltaY
+        let x = drag.originX + deltaX
+        let y = drag.originY + deltaY
+        const hero = heroRef.current
+        if (hero && drag.startBox) {
+            ({ x, y } = clampDragOffset(
+                drag.startBox,
+                hero.getBoundingClientRect(),
+                drag.originX,
+                drag.originY,
+                x,
+                y,
+            ))
+        }
 
         if (!drag.active) {
             if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return
@@ -244,6 +357,7 @@ const Header = () => {
         }
 
         liveDragRef.current = false
+        connectorDragSnapshotRef.current = null
         dragRef.current = null
         setIsDragging(false)
         setDragOffset({ x, y })
@@ -257,6 +371,7 @@ const Header = () => {
         if (!canDrag || event.button !== 0) return
 
         const origin = pinOffsetsRef.current[pinId] ?? { x: 0, y: 0 }
+        const pinEl = pinRefs.current[pinId]
         pinDragRef.current = {
             pinId,
             pointerId: event.pointerId,
@@ -264,6 +379,7 @@ const Header = () => {
             startY: event.clientY,
             originX: origin.x,
             originY: origin.y,
+            startBox: pinEl?.getBoundingClientRect() ?? null,
             active: false,
         }
         blockPinClickRef.current = false
@@ -275,8 +391,18 @@ const Header = () => {
         if (!pinEl) return
         pinEl.style.transform = `translate3d(${x}px, ${y}px, 0)`
         pinOffsetsRef.current[pinId] = { x, y }
-        paintLiveConnectors()
-    }, [paintLiveConnectors])
+        ensurePinConnectorDragSnapshot(pinId, x, y)
+        const snap = connectorDragSnapshotRef.current
+        if (snap?.type === 'pin' && snap.pinId === pinId) {
+            paintPinConnectorDrag(x, y, snap)
+        } else {
+            paintLiveConnectors()
+        }
+    }, [
+        ensurePinConnectorDragSnapshot,
+        paintPinConnectorDrag,
+        paintLiveConnectors,
+    ])
 
     const handlePinPointerMove = useCallback((event) => {
         const drag = pinDragRef.current
@@ -285,8 +411,19 @@ const Header = () => {
         const deltaX = event.clientX - drag.startX
         const deltaY = event.clientY - drag.startY
 
-        const x = drag.originX + deltaX
-        const y = drag.originY + deltaY
+        let x = drag.originX + deltaX
+        let y = drag.originY + deltaY
+        const hero = heroRef.current
+        if (hero && drag.startBox) {
+            ({ x, y } = clampDragOffset(
+                drag.startBox,
+                hero.getBoundingClientRect(),
+                drag.originX,
+                drag.originY,
+                x,
+                y,
+            ))
+        }
 
         if (!drag.active) {
             if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return
@@ -315,6 +452,7 @@ const Header = () => {
         }
 
         liveDragRef.current = false
+        connectorDragSnapshotRef.current = null
         pinDragRef.current = null
         setDraggingPinId(null)
         setPinOffsets({ ...pinOffsetsRef.current })

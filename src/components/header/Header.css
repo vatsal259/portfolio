@@ -31,6 +31,7 @@
 .hero__photo {
     position: absolute;
     inset: 0;
+    z-index: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -205,6 +206,11 @@
     touch-action: none;
     cursor: pointer;
     z-index: 3;
+    /* Pins are <a> links: override global `transition: all 400ms` so drag transform is instant */
+    transition:
+        color 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease;
 }
 
 .hero__pin--screen {
@@ -216,6 +222,7 @@
     user-select: none;
     z-index: 4;
     will-change: transform;
+    transition: none;
 }
 
 .hero__pin {
