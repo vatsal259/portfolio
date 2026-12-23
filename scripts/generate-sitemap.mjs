@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { fetchBlogSlugs } from './fetchBlogSlugs.mjs';
 import { BLOG_POSTS } from './blogPosts.mjs';
-import { SITE_URL } from './seo-data.mjs';
+import { absoluteUrl } from './seo-data.mjs';
 import { escapeXml } from './escapeHtml.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +24,7 @@ function lastmodForSlug(slug) {
 function toUrlEntry({ loc, changefreq, priority, lastmod }) {
   const lastmodTag = lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : '';
   return `  <url>
-    <loc>${escapeXml(`${SITE_URL}${loc === '/' ? '/' : loc}`)}</loc>${lastmodTag}
+    <loc>${escapeXml(absoluteUrl(loc))}</loc>${lastmodTag}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;

@@ -3,11 +3,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { BLOG_POSTS } from './blogPosts.mjs';
 import {
-  SITE_URL,
   SITE_NAME,
   DEFAULT_DESCRIPTION,
   EMAIL,
   RSS_URL,
+  absoluteUrl,
 } from './seo-data.mjs';
 import { escapeXml } from './escapeHtml.mjs';
 
@@ -25,7 +25,7 @@ async function main() {
   const items = [...BLOG_POSTS]
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
     .map((post) => {
-      const link = `${SITE_URL}/blog/${post.slug}`;
+      const link = absoluteUrl(`/blog/${post.slug}`);
       const pubDate = toRfc822(post.date);
       return `    <item>
       <title>${escapeXml(post.title)}</title>
@@ -41,7 +41,7 @@ async function main() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(`${SITE_NAME} Blog`)}</title>
-    <link>${escapeXml(`${SITE_URL}/blog`)}</link>
+    <link>${escapeXml(absoluteUrl('/blog'))}</link>
     <description>${escapeXml(DEFAULT_DESCRIPTION)}</description>
     <language>en-in</language>
     <managingEditor>${escapeXml(`${EMAIL} (${SITE_NAME})`)}</managingEditor>

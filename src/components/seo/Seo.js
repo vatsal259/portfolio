@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import {
   SITE_NAME,
-  SITE_URL,
+  absoluteUrl,
   DEFAULT_OG_IMAGE,
   OG_IMAGE_ALT,
   OG_LOCALE,
@@ -86,7 +86,7 @@ const Seo = ({
   jsonLd,
 }) => {
   const pageTitle = fullTitle || (title ? `${title} | ${SITE_NAME}` : SITE_NAME);
-  const canonical = `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+  const canonical = absoluteUrl(path);
   const robots = noindex ? NOINDEX_ROBOTS : INDEX_ROBOTS;
   const jsonLdSerialized = useMemo(
     () => JSON.stringify(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []),

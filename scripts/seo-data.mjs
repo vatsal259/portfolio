@@ -17,6 +17,15 @@ export const NOINDEX_ROBOTS = 'noindex, nofollow';
 export const DEFAULT_DESCRIPTION =
   "I'm Vatsal Verma. I work on backend and AI in Java. I ride motorcycles, take photos, drink coffee, and watch movies.";
 
+export function absoluteUrl(path = '/') {
+  if (!path || path === '/') return `${SITE_URL}/`;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  if (normalized.endsWith('/') || /\.[a-z0-9]+$/i.test(normalized)) {
+    return `${SITE_URL}${normalized}`;
+  }
+  return `${SITE_URL}${normalized}/`;
+}
+
 const SAME_AS = [
   'https://www.linkedin.com/in/vatsalverma999/',
   'https://github.com/vatsal259',
@@ -31,7 +40,7 @@ const PERSON_REF = {
   '@type': 'Person',
   '@id': `${SITE_URL}/#person`,
   name: SITE_NAME,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
 };
 
 export const PERSON_SCHEMA = {
@@ -39,7 +48,7 @@ export const PERSON_SCHEMA = {
   '@type': 'Person',
   '@id': `${SITE_URL}/#person`,
   name: SITE_NAME,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
   image: DEFAULT_OG_IMAGE,
   email: EMAIL,
   description: DEFAULT_DESCRIPTION,
@@ -74,12 +83,47 @@ export const WEBSITE_SCHEMA = {
   '@type': 'WebSite',
   '@id': `${SITE_URL}/#website`,
   name: SITE_NAME,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
   description: DEFAULT_DESCRIPTION,
   inLanguage: LANGUAGE,
   publisher: PERSON_REF,
   author: PERSON_REF,
 };
+
+export const SOFTWARE_PROJECTS_SCHEMA = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    '@id': `${SITE_URL}/work/#arwenforge`,
+    name: 'ArwenForge',
+    description:
+      'Java 21 library for profile-based RBAC on Spring AI MCP servers. Enforces least-privilege discovery and fail-closed execution across multi-agent principals on a shared MCP endpoint.',
+    codeRepository: 'https://github.com/vatsal259/ArwenForge',
+    url: absoluteUrl('/blog/introducing-arwenforge'),
+    programmingLanguage: 'Java',
+    runtimePlatform: 'JVM',
+    dateCreated: '2026',
+    author: PERSON_REF,
+    creator: PERSON_REF,
+    keywords: ['Java', 'Spring AI', 'MCP', 'RBAC', 'AI Agents'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    '@id': `${SITE_URL}/work/#docube-db`,
+    name: 'docube-db',
+    description:
+      'Embedded zero-infrastructure Java library for fuzzy lookup over prefix-heavy code lists using a chunk trie for candidate pruning and Levenshtein ranking.',
+    codeRepository: 'https://github.com/vatsal259/docube-db',
+    url: 'https://vatsal259.github.io/docube-db/',
+    programmingLanguage: 'Java',
+    runtimePlatform: 'JVM',
+    dateCreated: '2026',
+    author: PERSON_REF,
+    creator: PERSON_REF,
+    keywords: ['Java', 'Trie', 'Fuzzy Search', 'Levenshtein'],
+  },
+];
 
 function breadcrumb(items) {
   return {
@@ -89,12 +133,13 @@ function breadcrumb(items) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: item.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${item.path}`,
+      item: absoluteUrl(item.path),
     })),
   };
 }
 
 function articleSchema(post) {
+  const url = absoluteUrl(`/blog/${post.slug}`);
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -108,30 +153,35 @@ function articleSchema(post) {
     publisher: { ...PERSON_REF, image: DEFAULT_OG_IMAGE },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `${SITE_URL}/blog/${post.slug}`,
+      '@id': url,
     },
     isPartOf: {
       '@type': 'Blog',
       name: `${SITE_NAME} Blog`,
-      url: `${SITE_URL}/blog`,
+      url: absoluteUrl('/blog'),
     },
-    url: `${SITE_URL}/blog/${post.slug}`,
+    url,
   };
 }
 
 const NAV_LINKS =
-  '<nav><a href="/">Home</a> · <a href="/about">About</a> · <a href="/work">Work &amp; Life</a> · <a href="/blog">Blog</a> · <a href="/contact">Contact</a></nav>';
+  '<nav><a href="/">Home</a> · <a href="/about/">About</a> · <a href="/work/">Work &amp; Life</a> · <a href="/blog/">Blog</a> · <a href="/contact/">Contact</a></nav>';
 
 const BLOG_LIST_HTML = BLOG_POSTS.map(
   (post) =>
-    `<li><a href="/blog/${post.slug}">${escapeHtml(post.title)}</a>${
+    `<li><a href="/blog/${post.slug}/">${escapeHtml(post.title)}</a>${
       post.excerpt ? ` - ${escapeHtml(post.excerpt)}` : ''
     }</li>`
 ).join('');
 
+const PROJECTS_LIST_HTML = SOFTWARE_PROJECTS_SCHEMA.map(
+  (project) =>
+    `<li><a href="${project.codeRepository}">${escapeHtml(project.name)}</a> - ${escapeHtml(project.description)}</li>`
+).join('');
+
 export const PAGE_SEO = {
   '/': {
-    title: 'Vatsal Verma | Developer, Rider & Photographer',
+    title: 'Vatsal Verma | Backend & AI Developer, Rider & Photographer',
     description: DEFAULT_DESCRIPTION,
     jsonLd: [
       PERSON_SCHEMA,
@@ -139,8 +189,8 @@ export const PAGE_SEO = {
       {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
-        name: 'Vatsal Verma | Developer, Rider & Photographer',
-        url: `${SITE_URL}/`,
+        name: 'Vatsal Verma | Backend & AI Developer, Rider & Photographer',
+        url: absoluteUrl('/'),
         mainEntity: { '@id': `${SITE_URL}/#person` },
         isPartOf: { '@id': `${SITE_URL}/#website` },
       },
@@ -158,7 +208,7 @@ export const PAGE_SEO = {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
         name: 'About | Vatsal Verma',
-        url: `${SITE_URL}/about`,
+        url: absoluteUrl('/about'),
         mainEntity: { '@id': `${SITE_URL}/#person` },
       },
       breadcrumb([
@@ -177,15 +227,19 @@ export const PAGE_SEO = {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         name: 'Work & Life | Vatsal Verma',
-        url: `${SITE_URL}/work`,
+        url: absoluteUrl('/work'),
         about: { '@id': `${SITE_URL}/#person` },
+        hasPart: SOFTWARE_PROJECTS_SCHEMA.map((project) => ({
+          '@id': project['@id'],
+        })),
       },
+      ...SOFTWARE_PROJECTS_SCHEMA,
       breadcrumb([
         { name: 'Home', path: '/' },
         { name: 'Work & Life', path: '/work' },
       ]),
     ],
-    body: `<h1>Work &amp; Life</h1><p>Projects such as ArwenForge and docube-db, wildlife photography, motorcycle rides, and films on YouTube.</p>${NAV_LINKS}`,
+    body: `<h1>Work &amp; Life</h1><p>Selected open-source Java projects by Vatsal Verma, plus wildlife photography, motorcycle rides, and films on YouTube.</p><h2>Software Projects</h2><ul>${PROJECTS_LIST_HTML}</ul>${NAV_LINKS}`,
   },
   '/blog': {
     title: 'Blog | Vatsal Verma',
@@ -196,7 +250,7 @@ export const PAGE_SEO = {
         '@context': 'https://schema.org',
         '@type': 'Blog',
         name: 'Vatsal Verma Blog',
-        url: `${SITE_URL}/blog`,
+        url: absoluteUrl('/blog'),
         description:
           'Guides on Spring Boot, Elasticsearch, JVM internals, SOLID, design patterns, LangChain, and JVM AI agents, written from production work.',
         author: PERSON_REF,
@@ -209,7 +263,7 @@ export const PAGE_SEO = {
         itemListElement: BLOG_POSTS.map((post, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          url: `${SITE_URL}/blog/${post.slug}`,
+          url: absoluteUrl(`/blog/${post.slug}`),
           name: post.title,
         })),
       },
@@ -229,7 +283,7 @@ export const PAGE_SEO = {
         '@context': 'https://schema.org',
         '@type': 'ContactPage',
         name: 'Contact | Vatsal Verma',
-        url: `${SITE_URL}/contact`,
+        url: absoluteUrl('/contact'),
         mainEntity: {
           '@id': `${SITE_URL}/#person`,
           email: EMAIL,
@@ -279,6 +333,6 @@ export function buildArticleSeo(slug, frontmatter = {}) {
         { name: title, path: `/blog/${slug}` },
       ]),
     ],
-    body: `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/blog">All articles</a></p>${NAV_LINKS}`,
+    body: `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/blog/">All articles</a></p>${NAV_LINKS}`,
   };
 }

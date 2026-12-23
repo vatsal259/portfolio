@@ -35,14 +35,17 @@ export const SAME_AS = [
 export function absoluteUrl(path = '/') {
   if (!path || path === '/') return `${SITE_URL}/`;
   const normalized = path.startsWith('/') ? path : `/${path}`;
-  return `${SITE_URL}${normalized}`;
+  if (normalized.endsWith('/') || /\.[a-z0-9]+$/i.test(normalized)) {
+    return `${SITE_URL}${normalized}`;
+  }
+  return `${SITE_URL}${normalized}/`;
 }
 
 const PERSON_REF = {
   '@type': 'Person',
   '@id': `${SITE_URL}/#person`,
   name: SITE_NAME,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
 };
 
 export const PERSON_SCHEMA = {
@@ -50,7 +53,7 @@ export const PERSON_SCHEMA = {
   '@type': 'Person',
   '@id': `${SITE_URL}/#person`,
   name: SITE_NAME,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
   image: DEFAULT_OG_IMAGE,
   email: EMAIL,
   description: DEFAULT_DESCRIPTION,
@@ -94,16 +97,51 @@ export const WEBSITE_SCHEMA = {
   '@type': 'WebSite',
   '@id': `${SITE_URL}/#website`,
   name: SITE_NAME,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
   description: DEFAULT_DESCRIPTION,
   inLanguage: LANGUAGE,
   publisher: PERSON_REF,
   author: PERSON_REF,
 };
 
+export const SOFTWARE_PROJECTS_SCHEMA = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    '@id': `${SITE_URL}/work/#arwenforge`,
+    name: 'ArwenForge',
+    description:
+      'Java 21 library for profile-based RBAC on Spring AI MCP servers. Enforces least-privilege discovery and fail-closed execution across multi-agent principals on a shared MCP endpoint.',
+    codeRepository: 'https://github.com/vatsal259/ArwenForge',
+    url: absoluteUrl('/blog/introducing-arwenforge'),
+    programmingLanguage: 'Java',
+    runtimePlatform: 'JVM',
+    dateCreated: '2026',
+    author: PERSON_REF,
+    creator: PERSON_REF,
+    keywords: ['Java', 'Spring AI', 'MCP', 'RBAC', 'AI Agents'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    '@id': `${SITE_URL}/work/#docube-db`,
+    name: 'docube-db',
+    description:
+      'Embedded zero-infrastructure Java library for fuzzy lookup over prefix-heavy code lists using a chunk trie for candidate pruning and Levenshtein ranking.',
+    codeRepository: 'https://github.com/vatsal259/docube-db',
+    url: 'https://vatsal259.github.io/docube-db/',
+    programmingLanguage: 'Java',
+    runtimePlatform: 'JVM',
+    dateCreated: '2026',
+    author: PERSON_REF,
+    creator: PERSON_REF,
+    keywords: ['Java', 'Trie', 'Fuzzy Search', 'Levenshtein'],
+  },
+];
+
 export const PAGE_SEO = {
   home: {
-    fullTitle: 'Vatsal Verma | Developer, Rider & Photographer',
+    fullTitle: 'Vatsal Verma | Backend & AI Developer, Rider & Photographer',
     description: DEFAULT_DESCRIPTION,
     path: '/',
   },
@@ -149,7 +187,7 @@ export function buildBreadcrumbSchema(items) {
 export function buildArticleSchema(post) {
   if (!post?.slug) return null;
 
-  const url = `${SITE_URL}/blog/${post.slug}`;
+  const url = absoluteUrl(`/blog/${post.slug}`);
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -171,7 +209,7 @@ export function buildArticleSchema(post) {
     isPartOf: {
       '@type': 'Blog',
       name: `${SITE_NAME} Blog`,
-      url: `${SITE_URL}/blog`,
+      url: absoluteUrl('/blog'),
     },
     url,
   };
@@ -205,7 +243,7 @@ export function buildBlogListingSchema() {
       '@context': 'https://schema.org',
       '@type': 'Blog',
       name: `${SITE_NAME} Blog`,
-      url: `${SITE_URL}/blog`,
+      url: absoluteUrl('/blog'),
       description: PAGE_SEO.blog.description,
       inLanguage: LANGUAGE,
       author: PERSON_REF,
@@ -219,7 +257,7 @@ export function buildBlogListingSchema() {
       itemListElement: posts.map((post, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `${SITE_URL}/blog/${post.slug}`,
+        url: absoluteUrl(`/blog/${post.slug}`),
         name: post.title,
       })),
     },
@@ -276,7 +314,11 @@ export function buildWorkJsonLd() {
       inLanguage: LANGUAGE,
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#person` },
+      hasPart: SOFTWARE_PROJECTS_SCHEMA.map((project) => ({
+        '@id': project['@id'],
+      })),
     },
+    ...SOFTWARE_PROJECTS_SCHEMA,
     buildBreadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Work & Life', path: '/work' },

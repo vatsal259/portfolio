@@ -6,11 +6,23 @@
     "excerpt": "Papers, articles, and anything else worth saving, a living list of things I keep coming back to."
   },
   {
-    "slug": "spring-boot-ultra-zero-to-architect",
-    "title": "Spring Boot Ultra: Main Character Energy for Your Backend",
+    "slug": "spring-boot-zero-to-architect",
+    "title": "Spring Boot: Main Character Energy for Your Backend",
     "date": "2026-08-08",
     "pinned": true,
-    "excerpt": "The ultra Spring Boot textbook - Parts I–XXI with deep lessons, matrices, mermaid diagrams, labs, architect chapters (starters, Actuator, security, GraphQL, SSL, JdbcClient, CRaC), plus a 972-topic atlas with official docs links."
+    "excerpt": "The Spring Boot textbook - Parts I–XXI with deep lessons, matrices, mermaid diagrams, labs, architect chapters (starters, Actuator, security, GraphQL, SSL, JdbcClient, CRaC), plus a 972-topic atlas with official docs links."
+  },
+  {
+    "slug": "say-the-shape-first",
+    "title": "What Kind of Agent to Build: Workflows, LangGraph, MCP, and A2A",
+    "date": "2026-09-29",
+    "excerpt": "A guide to the main agent designs. When a fixed workflow is enough, when you need a tool-calling agent in LangGraph, how that differs from LangChain, and when to connect systems with MCP or agent-to-agent (A2A)."
+  },
+  {
+    "slug": "introducing-arwenforge",
+    "title": "ArwenForge: Profile-Based RBAC for Multi-Agent MCP Servers",
+    "date": "2026-08-30",
+    "excerpt": "One MCP endpoint, many agents. ArwenForge is a Java 21 library: tag tools, resources, prompts, and delegates with profiles, then enforce least-privilege discovery and fail-closed execution."
   },
   {
     "slug": "elasticsearch-complete-course",
@@ -23,12 +35,6 @@
     "title": "Know the JVM, My Brother. Offers Follow.",
     "date": "2026-08-06",
     "excerpt": "A thousand Q&As on JVM guts - memory, GC, concurrency, proxies, classloading - and the basics that still break production. Built for revision, not fluff."
-  },
-  {
-    "slug": "introducing-arwenforge",
-    "title": "ArwenForge: Profile-Based RBAC for Multi-Agent MCP Servers",
-    "date": "2026-08-30",
-    "excerpt": "One MCP endpoint, many agents. ArwenForge tags tools, resources, prompts, and delegates with profiles — then enforces least-privilege discovery and fail-closed execution on the JVM."
   },
   {
     "slug": "introducing-docube-db",

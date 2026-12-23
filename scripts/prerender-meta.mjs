@@ -6,8 +6,8 @@ import { BLOG_SLUGS } from './blogPosts.mjs';
 import { escapeAttr, escapeHtml } from './escapeHtml.mjs';
 import {
   PAGE_SEO,
-  SITE_URL,
   SITE_NAME,
+  absoluteUrl,
   DEFAULT_OG_IMAGE,
   OG_IMAGE_ALT,
   OG_LOCALE,
@@ -81,7 +81,7 @@ function replaceOrInsertByProperty(html, property, content) {
 }
 
 function injectSeo(baseHtml, route, seo) {
-  const canonical = route === '/' ? `${SITE_URL}/` : `${SITE_URL}${route}`;
+  const canonical = absoluteUrl(route);
   const robots = seo.robots || INDEX_ROBOTS;
   const ogType = seo.ogType || 'website';
   const jsonLdScripts = (seo.jsonLd || [])
