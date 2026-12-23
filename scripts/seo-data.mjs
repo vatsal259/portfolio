@@ -196,7 +196,7 @@ export const PAGE_SEO = {
       },
       breadcrumb([{ name: 'Home', path: '/' }]),
     ],
-    body: `<h1>Vatsal Verma</h1><p>I'm Vatsal Verma. I work on backend and AI in Java. I ride motorcycles, take photos, drink coffee, and watch movies.</p>${NAV_LINKS}<h2>Writing</h2><ul>${BLOG_LIST_HTML}</ul>`,
+    body: `<h1>Vatsal Verma</h1><p>I'm Vatsal Verma, a backend and AI software engineer at Amdocs working with Java, Spring Boot, Kafka, Elasticsearch, and distributed systems. Previously an AI/ML research intern at IIT-BHU and a VIT Vellore alum.</p>${NAV_LINKS}<h2>Selected Builds</h2><ul>${PROJECTS_LIST_HTML}</ul><h2>Writing</h2><ul>${BLOG_LIST_HTML}</ul>`,
   },
   '/about': {
     title: 'About | Vatsal Verma',

@@ -1,7 +1,9 @@
 import './Header.css'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import ME from '../../assets/AIGen.png'
+import { BsLinkedin } from 'react-icons/bs'
+import { FaGithub } from 'react-icons/fa'
+import ME from '../../assets/AIGen.webp'
 import { resumeUrl } from '../../blog/blogConfig'
 import ThemeToggle from '../theme/ThemeToggle'
 import { useTheme } from '../../theme/useTheme'
@@ -295,7 +297,7 @@ const Header = () => {
 
     const handlePointerDown = useCallback((event) => {
         if (!canDrag || event.button !== 0) return
-        if (event.target.closest('.hero__resume')) return
+        if (event.target.closest('a, button')) return
 
         const origin = dragOffsetRef.current
         const panel = introPanelRef.current
@@ -481,7 +483,11 @@ const Header = () => {
             <img
                 className="hero__photo"
                 src={ME}
-                alt="Vatsal at a laptop, motorcycle outside the window"
+                alt="Vatsal Verma working at a laptop with a motorcycle outside the window"
+                width={2513}
+                height={1413}
+                fetchPriority="high"
+                decoding="async"
                 onLoad={() => updateConnectorLinesRef.current()}
             />
             {connectorsVisible && connectorSize.width > 0 && (
@@ -526,24 +532,66 @@ const Header = () => {
                     aria-label={canDrag ? 'Intro card — drag to move' : undefined}
                 >
                     <div className="hero__identity" ref={identityRef}>
-                        <p className="hero__hello">Hello, I am</p>
+                        <div className="hero__identity-top">
+                            <p className="hero__hello">Hello, I am</p>
+                            {canDrag && (
+                                <span
+                                    className="hero__drag-cue"
+                                    aria-hidden="true"
+                                    title="Drag to move"
+                                >
+                                    <svg viewBox="0 0 12 16">
+                                        <circle cx="3.5" cy="3.5" r="1.15" />
+                                        <circle cx="8.5" cy="3.5" r="1.15" />
+                                        <circle cx="3.5" cy="8" r="1.15" />
+                                        <circle cx="8.5" cy="8" r="1.15" />
+                                        <circle cx="3.5" cy="12.5" r="1.15" />
+                                        <circle cx="8.5" cy="12.5" r="1.15" />
+                                    </svg>
+                                </span>
+                            )}
+                        </div>
                         <h1 className="hero__name">
                             Vatsal <span>Verma</span>
                         </h1>
                         <p className="hero__roles">
                             Software engineer who rides, takes photos, and watches film.
                         </p>
-                        <a
-                            className="hero__resume"
-                            href={resumeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <span>Resume</span>
-                            <svg viewBox="0 0 16 16" aria-hidden="true">
-                                <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
-                            </svg>
-                        </a>
+                        <div className="hero__actions">
+                            <a
+                                className="hero__resume"
+                                href={resumeUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <span>Resume</span>
+                                <svg viewBox="0 0 16 16" aria-hidden="true">
+                                    <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
+                                </svg>
+                            </a>
+                            <div className="hero__socials" aria-label="Primary profiles">
+                                <a
+                                    className="hero__social"
+                                    href="https://github.com/vatsal259"
+                                    target="_blank"
+                                    rel="noopener noreferrer me"
+                                    aria-label="GitHub"
+                                    title="GitHub"
+                                >
+                                    <FaGithub />
+                                </a>
+                                <a
+                                    className="hero__social"
+                                    href="https://www.linkedin.com/in/vatsalverma999/"
+                                    target="_blank"
+                                    rel="noopener noreferrer me"
+                                    aria-label="LinkedIn"
+                                    title="LinkedIn"
+                                >
+                                    <BsLinkedin />
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -584,6 +632,16 @@ const Header = () => {
                     )
                 })}
             </nav>
+            <a
+                className="hero__scroll-cue"
+                href="#home-overview"
+                aria-label="Scroll to overview"
+            >
+                <span>Scroll</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 6.5 8 10.5 12 6.5" />
+                </svg>
+            </a>
             <ThemeToggle
                 theme={theme}
                 onToggle={toggleTheme}

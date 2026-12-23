@@ -36,6 +36,8 @@
     height: 100%;
     object-fit: cover;
     object-position: 58% 48%;
+    filter: blur(2.5px);
+    transform: scale(1.02);
     animation: hero-settle 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -70,7 +72,7 @@
     will-change: transform;
 }
 
-.hero__intro--draggable.is-dragging .hero__resume {
+.hero__intro--draggable.is-dragging .hero__actions a {
     pointer-events: none;
 }
 
@@ -85,6 +87,40 @@
     border-radius: 0.55rem;
     background: var(--color-bg-variant);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.hero__identity-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.hero__drag-cue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted);
+    opacity: 0.55;
+    transition: opacity 180ms ease, color 180ms ease;
+}
+
+.hero__drag-cue svg {
+    display: block;
+    width: 0.7rem;
+    height: 0.95rem;
+    fill: currentColor;
+}
+
+.hero__intro--draggable:hover .hero__drag-cue {
+    opacity: 0.95;
+    color: var(--color-light);
+}
+
+.hero__intro--draggable.is-dragging .hero__drag-cue {
+    opacity: 1;
+    color: var(--color-primary);
 }
 
 .hero__hello {
@@ -117,15 +153,21 @@
     line-height: 1.5;
 }
 
+.hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+}
+
 .hero__resume {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
-    margin-top: 0.35rem;
     justify-content: center;
     gap: 0.4rem;
     width: max-content;
-    padding: 0.55rem 0.95rem;
+    min-height: 2.05rem;
+    padding: 0.52rem 0.95rem;
     border: 1px solid var(--color-primary);
     border-radius: 0.4rem;
     background: var(--color-primary);
@@ -160,6 +202,48 @@
 .hero__resume:hover {
     background: transparent;
     color: var(--color-primary);
+}
+
+.hero__socials {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.hero__social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.05rem;
+    height: 2.05rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--color-light);
+    font-size: 0.95rem;
+    line-height: 0;
+    transition:
+        color 180ms ease,
+        border-color 180ms ease,
+        background-color 180ms ease;
+}
+
+.hero__social svg {
+    display: block;
+    width: 0.98rem;
+    height: 0.98rem;
+}
+
+.hero__social:hover,
+.hero__social:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+}
+
+.hero__social:focus-visible {
+    outline: 1px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 .hero__map {
@@ -334,6 +418,50 @@
     outline-offset: 4px;
 }
 
+.hero__scroll-cue {
+    position: absolute;
+    right: 1.35rem;
+    bottom: 1.25rem;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.72rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg-variant);
+    color: var(--color-light);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    opacity: 0.88;
+    transition:
+        opacity 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+}
+
+.hero__scroll-cue svg {
+    display: block;
+    width: 0.8rem;
+    height: 0.8rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hero__scroll-cue:hover,
+.hero__scroll-cue:focus-visible {
+    opacity: 1;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(1px);
+}
+
 .hero__theme {
     position: fixed;
     top: 1.15rem;
@@ -343,7 +471,7 @@
 
 @keyframes hero-settle {
     from {
-        transform: scale(1.05);
+        transform: scale(1.06);
     }
 }
 
@@ -374,6 +502,8 @@
         height: 48vh;
         flex: 0 0 auto;
         animation: none;
+        filter: none;
+        transform: none;
         object-position: 64% 44%;
     }
 
@@ -508,6 +638,10 @@
         transform: none;
     }
 
+    .hero__scroll-cue {
+        display: none;
+    }
+
     .hero__pin:hover::after,
     .hero__pin:focus-visible::after {
         transform: translateX(3px);
@@ -520,7 +654,8 @@
     .hero__connectors line,
     .hero__pin,
     .hero__pin-mark,
-    .hero__pin-label {
+    .hero__pin-label,
+    .hero__scroll-cue {
         animation: none;
         transition: none;
     }
