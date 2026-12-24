@@ -15,7 +15,7 @@ export const INDEX_ROBOTS =
 export const NOINDEX_ROBOTS = 'noindex, nofollow';
 
 export const DEFAULT_DESCRIPTION =
-  "I'm Vatsal Verma, a software engineer in India. My work, projects, blogs, and life outside code.";
+  "I'm Vatsal Verma, a software engineer. My work, projects, blogs, and life outside code.";
 
 export function absoluteUrl(path = '/') {
   if (!path || path === '/') return `${SITE_URL}/`;
