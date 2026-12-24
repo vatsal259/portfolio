@@ -17,7 +17,7 @@ const Testimonials = () => {
               controls
               width="100%"
               height="100%"
-              title="Walk in the craziest way — motorcycle film by Vatsal Verma"
+              title="Walk in the craziest way - motorcycle film by Vatsal Verma"
               url="https://youtu.be/DUflrV2Nlzk?si=4DE9LkMJvIagw4q2"
             />
           </div>

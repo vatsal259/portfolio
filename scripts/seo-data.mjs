@@ -181,7 +181,7 @@ const PROJECTS_LIST_HTML = SOFTWARE_PROJECTS_SCHEMA.map(
 
 export const PAGE_SEO = {
   '/': {
-    title: 'Vatsal Verma | Backend & AI Developer, Rider & Photographer',
+    title: 'Vatsal Verma | Software Engineer, Rider & Photographer',
     description: DEFAULT_DESCRIPTION,
     jsonLd: [
       PERSON_SCHEMA,
@@ -189,14 +189,14 @@ export const PAGE_SEO = {
       {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
-        name: 'Vatsal Verma | Backend & AI Developer, Rider & Photographer',
+        name: 'Vatsal Verma | Software Engineer, Rider & Photographer',
         url: absoluteUrl('/'),
         mainEntity: { '@id': `${SITE_URL}/#person` },
         isPartOf: { '@id': `${SITE_URL}/#website` },
       },
       breadcrumb([{ name: 'Home', path: '/' }]),
     ],
-    body: `<h1>Vatsal Verma</h1><p>I'm Vatsal Verma, a backend and AI software engineer at Amdocs working with Java, Spring Boot, Kafka, Elasticsearch, and distributed systems. Previously an AI/ML research intern at IIT-BHU and a VIT Vellore alum.</p>${NAV_LINKS}<h2>Selected Builds</h2><ul>${PROJECTS_LIST_HTML}</ul><h2>Writing</h2><ul>${BLOG_LIST_HTML}</ul>`,
+    body: `<h1>Vatsal Verma</h1><p>I'm Vatsal Verma, a software engineer at Amdocs (previously AI/ML research at IIT-BHU, VIT Vellore alum), rider, wildlife photographer, coffee experimenter, and film obsessive.</p>${NAV_LINKS}<h2>Selected Builds</h2><ul>${PROJECTS_LIST_HTML}</ul><h2>Writing</h2><ul>${BLOG_LIST_HTML}</ul>`,
   },
   '/about': {
     title: 'About | Vatsal Verma',
@@ -296,12 +296,12 @@ export const PAGE_SEO = {
     ],
     body: `<h1>Contact</h1><p>Email <a href="mailto:${EMAIL}">${EMAIL}</a> for collaborations and engineering conversations.</p>${NAV_LINKS}`,
   },
-  '/secrets': {
-    title: 'Secrets | Vatsal Verma',
-    description: 'A quieter page about who Vatsal Verma is beyond the portfolio.',
+  '/beyond': {
+    title: 'Beyond | Vatsal Verma',
+    description: 'A quieter page about who Vatsal Verma is beyond the résumé.',
     robots: NOINDEX_ROBOTS,
     jsonLd: [],
-    body: `<h1>Secrets</h1><p>A private page. It is not part of the public site index.</p>${NAV_LINKS}`,
+    body: `<h1>Beyond</h1><p>A quieter page behind two keys. It is not part of the public site index.</p>${NAV_LINKS}`,
   },
 };
 

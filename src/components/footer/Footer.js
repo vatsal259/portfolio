@@ -8,66 +8,78 @@ import { RiTwitterXFill } from 'react-icons/ri';
 import { SiLeetcode } from 'react-icons/si';
 import { resumeUrl } from '../../blog/blogConfig';
 import { LEETCODE_PROFILE_URL } from '../../seo/siteConfig';
-import { EASTER_EGGS, markEggFound } from '../../easterEggs/easterEggs';
+import {
+  EASTER_EGGS,
+  canAccessBeyond,
+  markEggFound,
+} from '../../easterEggs/easterEggs';
 import { pickRandomFact } from '../../easterEggs/easterFacts';
 
 const FOOTER_LINKS = [
   { label: 'Home', to: '/' },
-  { label: 'About Me', to: '/about' },
-  { label: 'Work & Life', to: '/work' },
-  { label: 'Blog', to: '/blog' },
+  { label: 'About', to: '/about' },
+  { label: 'Works', to: '/work' },
+  { label: 'Blogs', to: '/blog' },
   { label: 'Resume', href: resumeUrl },
-  { label: 'Say Hi', to: '/contact' },
+  { label: 'Contact', to: '/contact' },
 ];
 
-const FOOTER_SOCIALS = [
+export const FOOTER_SOCIALS = [
   {
     label: 'LinkedIn',
     href: 'https://www.linkedin.com/in/vatsalverma999/',
     icon: <BsLinkedin />,
-    color: '#0A66C2',
   },
   {
     label: 'Instagram',
     href: 'https://instagram.com/vatsalastav',
     icon: <BsInstagram />,
-    color: '#E4405F',
   },
   {
     label: 'Behance',
     href: 'https://www.behance.net/vatsalverma',
     icon: <FaBehance />,
-    color: '#1769FF',
   },
   {
     label: 'GitHub',
     href: 'https://github.com/vatsal259',
     icon: <FaGithub />,
-    neutral: true,
   },
   {
     label: 'LeetCode',
     href: LEETCODE_PROFILE_URL,
     icon: <SiLeetcode />,
-    color: '#FFA116',
   },
   {
     label: 'YouTube',
     href: 'https://www.youtube.com/@walkinthecraziestway',
     icon: <FaYoutube />,
-    color: '#FF0000',
   },
   {
     label: 'X',
     href: 'https://x.com/ellipsecircle',
     icon: <RiTwitterXFill />,
-    neutral: true,
   },
 ];
 
-const Footer = () => {
+const Footer = ({ compact = false }) => {
   const [open, setOpen] = useState(false);
   const [fact, setFact] = useState(() => pickRandomFact());
+  const [beyondUnlocked, setBeyondUnlocked] = useState(() => canAccessBeyond());
+
+  useEffect(() => {
+    const sync = () => {
+      setBeyondUnlocked(canAccessBeyond());
+    };
+
+    sync();
+    window.addEventListener('easter-egg-found', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('easter-egg-found', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const toggleEgg = () => {
     setOpen((wasOpen) => {
@@ -88,60 +100,71 @@ const Footer = () => {
   }, [open]);
 
   return (
-    <footer>
-      <div className="footer__brand">
-        <Link to="/" className="footer__name">
-          Vatsal Verma
-        </Link>
-        <p className="footer__tagline">Code · Rides · Frames · Notes</p>
-      </div>
+    <footer className={compact ? 'footer--compact' : undefined}>
+      {!compact && (
+        <>
+          <div className="footer__brand">
+            <Link to="/" className="footer__name">
+              Vatsal Verma
+            </Link>
+            <p className="footer__tagline">Code · Rides · Frames · Notes</p>
+          </div>
 
-      <div className="footer__links">
-        {FOOTER_LINKS.map((item) => {
-          if (item.to) {
-            return (
-              <Link to={item.to} key={item.label}>
-                {item.label}
-              </Link>
-            );
-          }
+          <div className="footer__links">
+            {FOOTER_LINKS.map((item) => {
+              if (item.to) {
+                return (
+                  <Link to={item.to} key={item.label}>
+                    {item.label}
+                  </Link>
+                );
+              }
 
-          const isExternal = /^https?:/i.test(item.href);
-          return (
-            <a
-              key={item.label}
-              href={item.href}
-              {...(isExternal
-                ? { target: '_blank', rel: 'noopener noreferrer' }
-                : {})}
+              const isExternal = /^https?:/i.test(item.href);
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  {...(isExternal
+                    ? { target: '_blank', rel: 'noopener noreferrer' }
+                    : {})}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+            <Link
+              to="/beyond"
+              className={`footer__beyond${beyondUnlocked ? ' is-unlocked' : ''}`}
             >
-              {item.label}
-            </a>
-          );
-        })}
-      </div>
+              Beyond
+            </Link>
+          </div>
 
-      <p className="footer__message">
-        One place for what I build and what keeps me alive outside work.
-      </p>
+          <p className="footer__message">
+            One place for what I build and what keeps me alive outside work.
+          </p>
+        </>
+      )}
 
-      <div className="footer__socials">
-        <div className="footer__social-strip">
-          {FOOTER_SOCIALS.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer me"
-              aria-label={item.label}
-              className={`footer__social-pill${item.neutral ? ' footer__social-pill--neutral' : ''}`}
-              style={item.color ? { color: item.color } : undefined}
-            >
-              {item.icon}
-            </a>
-          ))}
+      {!compact && (
+        <div className="footer__socials">
+          <div className="footer__social-strip">
+            {FOOTER_SOCIALS.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer me"
+                aria-label={item.label}
+                className="footer__social-pill"
+              >
+                {item.icon}
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div
         className={`footer__easter${open ? ' is-open' : ''}`}
@@ -158,6 +181,32 @@ const Footer = () => {
             Random fact
           </p>
           <p className="footer__easter-fact">{fact}</p>
+          <p className="footer__easter-hint">
+            {beyondUnlocked ? (
+              <>
+                Beyond is unlocked.{' '}
+                <Link to="/beyond" className="footer__easter-link">
+                  step inside →
+                </Link>
+              </>
+            ) : (
+              <>
+                P.S. Two keys unlock{' '}
+                <Link to="/beyond" className="footer__easter-link">
+                  Beyond
+                </Link>
+                : pull a pinned ribbon on{' '}
+                <Link to="/blog" className="footer__easter-link">
+                  Blog
+                </Link>
+                , and knock three times on the Hunter on{' '}
+                <Link to="/about" className="footer__easter-link">
+                  About
+                </Link>
+                .
+              </>
+            )}
+          </p>
           <button
             type="button"
             className="footer__easter-refresh"
@@ -168,15 +217,35 @@ const Footer = () => {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="footer__copyright footer__easter-trigger"
-        onClick={toggleEgg}
-        aria-expanded={open}
-        aria-label="Assembled with love, caffeine, and questionable CSS by Vatsal"
-      >
-        Assembled with ❤️, caffeine, and questionable CSS by Vatsal
-      </button>
+      {compact ? (
+        <div className="footer__compact-bar">
+          <Link
+            to="/beyond"
+            className={`footer__beyond${beyondUnlocked ? ' is-unlocked' : ''}`}
+          >
+            Beyond
+          </Link>
+          <button
+            type="button"
+            className="footer__copyright footer__easter-trigger"
+            onClick={toggleEgg}
+            aria-expanded={open}
+            aria-label="Assembled with love, caffeine, and questionable CSS by Vatsal"
+          >
+            Assembled with ❤️, caffeine, and questionable CSS by Vatsal
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="footer__copyright footer__easter-trigger"
+          onClick={toggleEgg}
+          aria-expanded={open}
+          aria-label="Assembled with love, caffeine, and questionable CSS by Vatsal"
+        >
+          Assembled with ❤️, caffeine, and questionable CSS by Vatsal
+        </button>
+      )}
     </footer>
   );
 };

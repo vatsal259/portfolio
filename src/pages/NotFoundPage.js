@@ -7,8 +7,8 @@ import './NotFoundPage.css';
 const LINKS = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
-  { to: '/work', label: 'Work & Life' },
-  { to: '/blog', label: 'Blog' },
+  { to: '/work', label: 'Works' },
+  { to: '/blog', label: 'Blogs' },
   { to: '/contact', label: 'Contact' },
 ];
 

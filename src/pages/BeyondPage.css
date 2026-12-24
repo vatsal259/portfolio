@@ -1,28 +1,27 @@
-/* Secrets — mirrors About page structure */
+/* Beyond - mirrors About page structure */
 
-.section-page__content .secrets-page {
+.section-page__content .beyond-page {
   margin-top: 0;
 }
 
-.secrets-page__inner {
+.beyond-page__inner {
   display: flex;
   flex-direction: column;
   gap: 2rem;
-  width: 100%;
   max-width: 60rem;
   margin: 0 auto;
 }
 
-.secrets-locked {
+.beyond-locked {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.9rem;
   max-width: 40rem;
 }
 
-.secrets-locked__label,
-.secrets-identity__label,
-.secrets-chapter__label {
+.beyond-locked__label,
+.beyond-identity__label,
+.beyond-chapter__label {
   margin: 0;
   font-size: var(--font-size-caption);
   font-weight: 500;
@@ -31,43 +30,69 @@
   color: var(--color-primary);
 }
 
-.secrets-locked__message {
+.beyond-locked__message {
   margin: 0;
   color: var(--color-light);
   font-size: var(--font-size-body);
   line-height: 1.75;
 }
 
-.secrets-locked__meta {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--font-size-caption);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.beyond-clues {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0.15rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
 }
 
-.secrets-locked__hint {
-  margin: 0;
-  color: var(--color-muted);
+.beyond-clue {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.55rem;
+  background: var(--color-bg-variant);
+  color: var(--color-light);
   font-size: var(--font-size-small);
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
-.secrets-identity {
+.beyond-clue.is-found {
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.beyond-clue__status {
+  flex: none;
+  color: var(--color-primary);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.beyond-locked__back {
+  align-self: flex-start;
+  font-size: var(--font-size-small);
+}
+
+.beyond-identity {
   width: 100%;
 }
 
-.secrets-identity__label {
+.beyond-identity__label {
   margin: 0 0 0.85rem;
 }
 
-.secrets-story {
+.beyond-story {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
 }
 
-.secrets-story__quote {
+.beyond-story__quote {
   margin: 0;
   color: var(--color-white);
   font-size: var(--font-size-body);
@@ -75,30 +100,30 @@
   line-height: 1.75;
 }
 
-.secrets-story__cite {
+.beyond-story__cite {
   margin: 0;
   color: var(--color-muted);
   font-size: var(--font-size-small);
   line-height: 1.5;
 }
 
-.secrets-chapters {
+.beyond-chapters {
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
 }
 
-.secrets-chapter {
+.beyond-chapter {
   border-left: 2px solid var(--color-primary);
   padding: 0.65rem 0 0.65rem 0.85rem;
 }
 
-.secrets-chapter__label {
+.beyond-chapter__label {
   display: inline-block;
   margin-bottom: 0.4rem;
 }
 
-.secrets-chapter__title {
+.beyond-chapter__title {
   margin: 0 0 0.45rem;
   color: var(--color-white);
   font-size: var(--font-size-card);
@@ -106,24 +131,24 @@
   line-height: 1.6;
 }
 
-.secrets-chapter__title::after {
+.beyond-chapter__title::after {
   content: none;
 }
 
-.secrets-chapter__body {
+.beyond-chapter__body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.secrets-chapter__body p {
+.beyond-chapter__body p {
   margin: 0;
   color: var(--color-light);
   font-size: var(--font-size-small);
   line-height: 1.7;
 }
 
-.secrets-connect {
+.beyond-connect {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -132,13 +157,13 @@
   border-top: 1px solid var(--color-border);
 }
 
-.secrets-connect__header {
+.beyond-connect__header {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
 }
 
-.secrets-connect__title {
+.beyond-connect__title {
   margin: 0;
   color: var(--color-white);
   font-size: var(--font-size-card);
@@ -146,11 +171,11 @@
   line-height: 1.5;
 }
 
-.secrets-connect__title::after {
+.beyond-connect__title::after {
   content: none;
 }
 
-.secrets-connect__subtitle {
+.beyond-connect__subtitle {
   margin: 0;
   max-width: 52ch;
   color: var(--color-muted);
@@ -158,18 +183,18 @@
   line-height: 1.7;
 }
 
-.secrets-page__link {
+.beyond-page__link {
   color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 0.2rem;
   transition: color 180ms ease;
 }
 
-.secrets-page__link:hover {
+.beyond-page__link:hover {
   color: var(--color-white);
 }
 
-.secrets-connect__cta {
+.beyond-connect__cta {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -184,15 +209,15 @@
     color 200ms ease;
 }
 
-.secrets-connect__cta-arrow {
+.beyond-connect__cta-arrow {
   display: inline-block;
   transition: transform 200ms ease;
 }
 
-.secrets-connect__cta:hover {
+.beyond-connect__cta:hover {
   color: var(--color-white);
 }
 
-.secrets-connect__cta:hover .secrets-connect__cta-arrow {
+.beyond-connect__cta:hover .beyond-connect__cta-arrow {
   transform: translateX(3px);
 }

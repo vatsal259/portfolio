@@ -106,7 +106,7 @@ const Contact = () => {
               </div>
               <h2 className="contact-page__channel-title">Instagram</h2>
               <p className="contact-page__channel-text">
-                Photos I&apos;ve taken that&apos;s where they live.
+                Photos I&apos;ve taken. That&apos;s where they live.
               </p>
               <span className="contact-page__channel-address">@vatsalastav</span>
               <span className="contact-page__channel-cta">
@@ -124,7 +124,7 @@ const Contact = () => {
             <p className="contact-page__elsewhere-eyebrow">Elsewhere</p>
             <h2 className="contact-page__elsewhere-title">Find me online</h2>
             <p className="contact-page__elsewhere-subtitle">
-              Code, rides, frames, and notes same person, different platforms.
+              Code, rides, frames, and notes. Same person, different platforms.
             </p>
           </div>
           <div className="contact-page__links">

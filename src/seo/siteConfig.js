@@ -141,7 +141,7 @@ export const SOFTWARE_PROJECTS_SCHEMA = [
 
 export const PAGE_SEO = {
   home: {
-    fullTitle: 'Vatsal Verma | Backend & AI Developer, Rider & Photographer',
+    fullTitle: 'Vatsal Verma | Software Engineer, Rider & Photographer',
     description: DEFAULT_DESCRIPTION,
     path: '/',
   },
@@ -158,7 +158,7 @@ export const PAGE_SEO = {
     path: '/work',
   },
   blog: {
-    title: 'Blog',
+    title: 'Blogs',
     description:
       'Guides on Spring Boot, Elasticsearch, JVM internals, SOLID, design patterns, LangChain, and JVM AI agents, written from production work.',
     path: '/blog',

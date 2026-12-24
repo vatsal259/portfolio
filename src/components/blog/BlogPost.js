@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -64,6 +64,26 @@ const markdownComponents = {
 const BlogPost = () => {
   const { slug } = useParams();
   const { post, loading, error } = useBlogPost(slug);
+  const [readProgress, setReadProgress] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const updateScroll = () => {
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || doc.scrollTop;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setReadProgress(Math.min(1, Math.max(0, scrollTop / maxScroll)));
+      setShowTop(scrollTop > 600);
+    };
+
+    updateScroll();
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    window.addEventListener('resize', updateScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScroll);
+      window.removeEventListener('resize', updateScroll);
+    };
+  }, [slug, post]);
 
   const seoPost = post || getBlogPostBySlug(slug);
   const notFound = !loading && !post && !getBlogPostBySlug(slug);
@@ -85,6 +105,12 @@ const BlogPost = () => {
 
   return (
     <>
+    <div className="blog-progress" aria-hidden="true">
+      <div
+        className="blog-progress__bar"
+        style={{ transform: `scaleX(${readProgress.toFixed(4)})` }}
+      />
+    </div>
     {notFound ? (
       <Seo
         title="Article not found"
@@ -179,6 +205,17 @@ const BlogPost = () => {
         </div>
       </article>
     </SectionPage>
+    {showTop && (
+      <button
+        type="button"
+        className="blog-top-btn"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="Back to top"
+        title="Back to top"
+      >
+        ↑
+      </button>
+    )}
     </>
   );
 };

@@ -134,7 +134,7 @@ export async function fetchPostIndex() {
     return loadPostsFromLocalIndex();
   }
 
-  // 1) contents/blog/index.json over raw CDN — no GitHub API rate limit
+  // 1) contents/blog/index.json over raw CDN - no GitHub API rate limit
   try {
     return await loadPostsFromRemoteIndex();
   } catch (indexError) {

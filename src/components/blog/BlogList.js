@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SectionPage from '../../pages/SectionPage';
 import Seo from '../seo/Seo';
@@ -6,11 +6,15 @@ import { PAGE_SEO, buildBlogListingSchema } from '../../seo/siteConfig';
 import { useBlogPosts } from '../../blog/useBlogPosts';
 import { formatDate } from '../../blog/formatDate';
 import './Blog.css';
-import { EASTER_EGGS, foundSecretsKeyCount, markEggFound } from '../../easterEggs/easterEggs';
+import {
+  EASTER_EGGS,
+  foundBeyondKeyCount,
+  markEggFound,
+} from '../../easterEggs/easterEggs';
 
 /** Drag distance (px) needed to stretch the ribbon fully to the bottom */
-const RIBBON_DRAG = 120;
-const PULL_OPEN_AT = RIBBON_DRAG * 0.85;
+const RIBBON_DRAG = 84;
+const PULL_OPEN_AT = RIBBON_DRAG * 0.72;
 
 function Meta({ post }) {
   return (
@@ -48,8 +52,23 @@ function PinnedCard({ post }) {
   const factId = useId();
   const [open, setOpen] = useState(false);
   const [pull, setPull] = useState(0);
-  const [secretsKeys, setSecretsKeys] = useState(() => foundSecretsKeyCount());
+  const [nudge, setNudge] = useState(false);
+  const [beyondKeys, setBeyondKeys] = useState(() => foundBeyondKeyCount());
   const dragRef = useRef({ active: false, startY: 0, moved: false });
+  const nudgeTimerRef = useRef(null);
+
+  useEffect(() => {
+    const sync = () => setBeyondKeys(foundBeyondKeyCount());
+    window.addEventListener('easter-egg-found', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('easter-egg-found', sync);
+      window.removeEventListener('storage', sync);
+      if (nudgeTimerRef.current) {
+        window.clearTimeout(nudgeTimerRef.current);
+      }
+    };
+  }, []);
 
   const dragging = pull > 0;
   const ribbonProgress = dragging
@@ -62,8 +81,9 @@ function PinnedCard({ post }) {
 
   const openEgg = () => {
     setOpen(true);
+    setNudge(false);
     markEggFound(EASTER_EGGS.bookmark);
-    setSecretsKeys(foundSecretsKeyCount());
+    setBeyondKeys(foundBeyondKeyCount());
   };
 
   const endDrag = (clientY) => {
@@ -71,9 +91,16 @@ function PinnedCard({ post }) {
     if (!active) return;
     dragRef.current.active = false;
 
-    // Click / tap does nothing — only a real pull opens or closes.
+    // If tapped without pulling, show a brief pull cue.
     if (!moved) {
       setPull(0);
+      if (!open) {
+        setNudge(true);
+        if (nudgeTimerRef.current) {
+          window.clearTimeout(nudgeTimerRef.current);
+        }
+        nudgeTimerRef.current = window.setTimeout(() => setNudge(false), 1600);
+      }
       return;
     }
 
@@ -147,7 +174,7 @@ function PinnedCard({ post }) {
       <div className="blog-card__shell">
         <button
           type="button"
-          className="blog-card__bookmark"
+          className={`blog-card__bookmark${nudge ? ' is-nudged' : ''}`}
           aria-expanded={open}
           aria-controls={factId}
           aria-label={
@@ -161,7 +188,21 @@ function PinnedCard({ post }) {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
-        />
+        >
+          {!open && (
+            <span className="blog-card__bookmark-arrow" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="none">
+                <path
+                  d="M6 2v8m0 0-3-3m3 3 3-3"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          )}
+        </button>
 
         <div
           id={factId}
@@ -175,18 +216,18 @@ function PinnedCard({ post }) {
               <p className="blog-card__easter-label">What you found</p>
             </div>
             <p className="blog-card__congrats">
-              {secretsKeys >= 2
+              {beyondKeys >= 2
                 ? 'You found 2 of 2.'
-                : `You found ${Math.max(secretsKeys, 1)} of 2.`}
+                : `You found ${Math.max(beyondKeys, 1)} of 2.`}
             </p>
-            {secretsKeys >= 2 ? (
+            {beyondKeys >= 2 ? (
               <>
                 <p className="blog-card__easter-clue">
-                  Both found. Open secrets, or continue with the article?
+                  Both found. Open Beyond, or continue with the article?
                 </p>
                 <div className="blog-card__easter-actions">
-                  <Link to="/secrets" className="blog-card__easter-action blog-card__easter-action--primary">
-                    Open secrets
+                  <Link to="/beyond" className="blog-card__easter-action blog-card__easter-action--primary">
+                    Open Beyond
                     <span aria-hidden>→</span>
                   </Link>
                   <Link
@@ -201,7 +242,10 @@ function PinnedCard({ post }) {
             ) : (
               <>
                 <p className="blog-card__easter-clue">
-                  About holds the quieter key three knocks on the Hunter’s tank.
+                  <Link to="/about" className="blog-card__easter-link">
+                    About
+                  </Link>{' '}
+                  holds the quieter key: knock three times on the Royal Enfield Hunter.
                 </p>
                 <div className="blog-card__easter-actions">
                   <Link
@@ -260,7 +304,7 @@ const BlogList = () => {
       />
       <SectionPage
         eyebrow="Writing"
-        title="Blog"
+        title="Blogs"
         subtitle="Technical notes and essays on software engineering, systems design, and lessons from building in production."
       >
         <section className="blog-page">

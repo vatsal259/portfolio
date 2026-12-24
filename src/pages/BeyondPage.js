@@ -2,11 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SectionPage from './SectionPage';
 import Seo from '../components/seo/Seo';
-import { canAccessSecrets, foundSecretsKeyCount } from '../easterEggs/easterEggs';
-import './SecretsPage.css';
+import {
+  EASTER_EGGS,
+  canAccessBeyond,
+  foundBeyondKeyCount,
+  isEggFound,
+} from '../easterEggs/easterEggs';
+import './BeyondPage.css';
 
 const QUOTE = {
-  text: 'Loyalty is a two-way street. If I\'m asking for it from you, then you\'re getting it from me.',
+  text: "Loyalty is a two-way street. If I'm asking for it from you, then you're getting it from me.",
   attribution: 'Harvey Specter, Suits',
 };
 
@@ -38,14 +43,20 @@ const CHAPTERS = [
   },
 ];
 
-const SecretsPage = () => {
-  const [unlocked, setUnlocked] = useState(() => canAccessSecrets());
-  const [foundCount, setFoundCount] = useState(() => foundSecretsKeyCount());
+const BeyondPage = () => {
+  const [unlocked, setUnlocked] = useState(() => canAccessBeyond());
+  const [foundCount, setFoundCount] = useState(() => foundBeyondKeyCount());
+  const [hasBookmark, setHasBookmark] = useState(() =>
+    isEggFound(EASTER_EGGS.bookmark)
+  );
+  const [hasBike, setHasBike] = useState(() => isEggFound(EASTER_EGGS.bike));
 
   useEffect(() => {
     const sync = () => {
-      setUnlocked(canAccessSecrets());
-      setFoundCount(foundSecretsKeyCount());
+      setUnlocked(canAccessBeyond());
+      setFoundCount(foundBeyondKeyCount());
+      setHasBookmark(isEggFound(EASTER_EGGS.bookmark));
+      setHasBike(isEggFound(EASTER_EGGS.bike));
     };
 
     sync();
@@ -60,57 +71,81 @@ const SecretsPage = () => {
   return (
     <>
       <Seo
-        title="Secrets"
-        description="A quieter page about who Vatsal Verma is beyond the portfolio."
-        path="/secrets"
+        title="Beyond"
+        description="A quieter page about who Vatsal Verma is beyond the résumé."
+        path="/beyond"
         noindex
       />
       <SectionPage
         eyebrow="Personal"
-        title={unlocked ? 'Secrets' : 'Locked'}
+        title="Beyond"
         subtitle={
           unlocked
-            ? 'Who I am beyond the résumé the person behind the work.'
-            : 'This page opens for people who went looking.'
+            ? 'Who I am beyond the résumé, the person behind the work.'
+            : 'Two small keys hidden around the site open this page.'
         }
       >
-        <section className="secrets-page">
-          <div className="container secrets-page__inner">
+        <section className="beyond-page">
+          <div className="container beyond-page__inner">
             {!unlocked ? (
-              <div className="secrets-locked">
-                <p className="secrets-locked__label">Not yet</p>
-                <p className="secrets-locked__message">
-                  The door stays shut until you have found what came before.
+              <div className="beyond-locked">
+                <p className="beyond-locked__label">
+                  Locked · {foundCount} of 2 keys
                 </p>
-                <p className="secrets-locked__meta">
-                  {foundCount} of 2 keys found
+                <p className="beyond-locked__message">
+                  This page opens once you find both small surprises tucked into
+                  the site:
                 </p>
-                <p className="secrets-locked__hint">
-                  One hides behind a ribbon on the blog. One waits where the road
-                  meets the frame.
-                </p>
-                <Link to="/" className="secrets-page__link">
-                  Back home
+                <ol className="beyond-clues">
+                  <li className={`beyond-clue${hasBookmark ? ' is-found' : ''}`}>
+                    <span className="beyond-clue__status" aria-hidden="true">
+                      {hasBookmark ? '✓' : '01'}
+                    </span>
+                    <span className="beyond-clue__text">
+                      Pull down a pinned bookmark ribbon on{' '}
+                      <Link to="/blog" className="beyond-page__link">
+                        Blog
+                      </Link>
+                      .
+                    </span>
+                  </li>
+                  <li className={`beyond-clue${hasBike ? ' is-found' : ''}`}>
+                    <span className="beyond-clue__status" aria-hidden="true">
+                      {hasBike ? '✓' : '02'}
+                    </span>
+                    <span className="beyond-clue__text">
+                      Knock three times on the Royal Enfield Hunter on{' '}
+                      <Link to="/about" className="beyond-page__link">
+                        About
+                      </Link>
+                      .
+                    </span>
+                  </li>
+                </ol>
+                <Link to="/" className="beyond-page__link beyond-locked__back">
+                  ← Back home
                 </Link>
               </div>
             ) : (
               <>
-                <div className="secrets-identity">
-                  <p className="secrets-identity__label">A line I live by</p>
-                  <div className="secrets-story">
-                    <p className="secrets-story__quote">
+                <div className="beyond-identity">
+                  <p className="beyond-identity__label">A line I live by</p>
+                  <div className="beyond-story">
+                    <p className="beyond-story__quote">
                       &ldquo;{QUOTE.text}&rdquo;
                     </p>
-                    <p className="secrets-story__cite">{QUOTE.attribution}</p>
+                    <p className="beyond-story__cite">{QUOTE.attribution}</p>
                   </div>
                 </div>
 
-                <div className="secrets-chapters">
+                <div className="beyond-chapters">
                   {CHAPTERS.map((chapter) => (
-                    <article className="secrets-chapter" key={chapter.title}>
-                      <span className="secrets-chapter__label">{chapter.label}</span>
-                      <h3 className="secrets-chapter__title">{chapter.title}</h3>
-                      <div className="secrets-chapter__body">
+                    <article className="beyond-chapter" key={chapter.title}>
+                      <span className="beyond-chapter__label">
+                        {chapter.label}
+                      </span>
+                      <h3 className="beyond-chapter__title">{chapter.title}</h3>
+                      <div className="beyond-chapter__body">
                         {chapter.body.map((paragraph, index) => (
                           <p key={index}>{paragraph}</p>
                         ))}
@@ -119,18 +154,20 @@ const SecretsPage = () => {
                   ))}
                 </div>
 
-                <div className="secrets-connect">
-                  <div className="secrets-connect__header">
-                    <h3 className="secrets-connect__title">Want to know me better?</h3>
-                    <p className="secrets-connect__subtitle">
+                <div className="beyond-connect">
+                  <div className="beyond-connect__header">
+                    <h3 className="beyond-connect__title">
+                      Want to know me better?
+                    </h3>
+                    <p className="beyond-connect__subtitle">
                       If this felt like a real person and not just a portfolio, I
-                      would like to hear from you work, films, the bike, or
+                      would like to hear from you: work, films, the bike, or
                       nothing in particular.
                     </p>
                   </div>
-                  <Link to="/contact" className="secrets-connect__cta">
+                  <Link to="/contact" className="beyond-connect__cta">
                     Message me
-                    <span className="secrets-connect__cta-arrow" aria-hidden>
+                    <span className="beyond-connect__cta-arrow" aria-hidden>
                       →
                     </span>
                   </Link>
@@ -144,4 +181,4 @@ const SecretsPage = () => {
   );
 };
 
-export default SecretsPage;
+export default BeyondPage;

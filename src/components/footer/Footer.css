@@ -7,6 +7,24 @@ footer {
   margin-top: 4rem;
 }
 
+footer.footer--compact {
+  margin-top: 0;
+  border-top: 0;
+  padding: 0.5rem 1.5rem 1.35rem;
+}
+
+.footer__compact-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+}
+
+.footer--compact .footer__beyond {
+  font-size: var(--font-size-caption);
+}
+
 footer a {
   color: var(--color-light);
 }
@@ -26,8 +44,7 @@ footer a {
 }
 
 .footer__name:hover {
-  color: var(--color-light);
-  color: var(--color-white);
+  color: var(--color-primary);
 }
 
 .footer__tagline {
@@ -57,6 +74,19 @@ footer a {
 .footer__links a:hover {
   color: var(--color-primary);
   opacity: 1;
+}
+
+.footer__beyond {
+  display: inline-block;
+  color: var(--color-muted) !important;
+  line-height: 1.2;
+  transition: color 180ms ease;
+}
+
+.footer__beyond:hover,
+.footer__beyond:focus-visible {
+  color: var(--color-light) !important;
+  outline: none;
 }
 
 .footer__message {
@@ -89,8 +119,8 @@ footer a {
   height: 1.75rem;
   font-size: 1.15rem;
   line-height: 0;
-  opacity: 0.88;
-  transition: opacity 200ms ease, transform 200ms ease;
+  color: var(--color-muted);
+  transition: color 180ms ease;
 }
 
 .footer__social-pill svg {
@@ -101,12 +131,7 @@ footer a {
 }
 
 .footer__social-pill:hover {
-  opacity: 1;
-  transform: translateY(-1px);
-}
-
-.footer__social-pill--neutral {
-  color: var(--color-light);
+  color: var(--color-white);
 }
 
 .footer__copyright {
@@ -206,6 +231,25 @@ footer a {
   color: var(--color-light);
   font-size: var(--font-size-small);
   line-height: 1.65;
+}
+
+.footer__easter-hint {
+  margin: 0.25rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.6;
+}
+
+.footer__easter-link {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.16rem;
+}
+
+.footer__easter-link:hover {
+  color: var(--color-white);
 }
 
 .footer__easter-refresh {

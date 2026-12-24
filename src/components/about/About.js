@@ -3,7 +3,12 @@ import { Link } from 'react-router-dom';
 import './About.css';
 import { resumeUrl } from '../../blog/blogConfig';
 import { LEETCODE_PROFILE_URL } from '../../seo/siteConfig';
-import { EASTER_EGGS, canAccessSecrets, foundSecretsKeyCount, markEggFound } from '../../easterEggs/easterEggs';
+import {
+  EASTER_EGGS,
+  canAccessBeyond,
+  foundBeyondKeyCount,
+  markEggFound,
+} from '../../easterEggs/easterEggs';
 import { useTripleTap } from '../../easterEggs/useTripleTap';
 
 const OBSESSIONS = [
@@ -38,7 +43,7 @@ const RIDE_STATS = [
 
 const QUICK_FACTS = [
   { label: 'Based in', value: 'India' },
-  { label: 'Currently', value: 'Software Developer @ Amdocs' },
+  { label: 'Currently', value: 'Software Developer 2 @ Amdocs' },
   { label: 'Education', value: 'B.Tech, VIT Vellore' },
   { label: 'Stack', value: 'Java · Spring · Kafka · React' },
   { label: 'Exploring', value: 'AI/ML, system design at scale' },
@@ -47,10 +52,16 @@ const QUICK_FACTS = [
 
 const WORK_HISTORY = [
   {
-    period: 'Aug 2023 - Present',
+    period: 'Aug 2025 - Present',
+    role: 'Software Developer 2',
+    company: 'Amdocs',
+    location: 'Pune, India',
+  },
+  {
+    period: 'Aug 2023 - Jul 2025',
     role: 'Software Developer',
     company: 'Amdocs',
-    location: 'India',
+    location: 'Pune, India',
   },
   {
     period: 'Aug 2021 - Feb 2022',
@@ -73,15 +84,15 @@ function PlainObsessionCard({ item }) {
 function BikeObsessionCard({ item }) {
   const overlayId = 'bike-easter-egg';
   const [open, setOpen] = useState(false);
-  const [secretsReady, setSecretsReady] = useState(() => canAccessSecrets());
-  const [secretsKeys, setSecretsKeys] = useState(() => foundSecretsKeyCount());
+  const [beyondReady, setBeyondReady] = useState(() => canAccessBeyond());
+  const [beyondKeys, setBeyondKeys] = useState(() => foundBeyondKeyCount());
 
-  const toggleEgg = useTripleTap(() => {
+  const { handleTap: toggleEgg, tapCount } = useTripleTap(() => {
     setOpen((wasOpen) => {
       if (!wasOpen) {
         markEggFound(EASTER_EGGS.bike);
-        setSecretsKeys(foundSecretsKeyCount());
-        setSecretsReady(canAccessSecrets());
+        setBeyondKeys(foundBeyondKeyCount());
+        setBeyondReady(canAccessBeyond());
       }
       return !wasOpen;
     });
@@ -89,12 +100,16 @@ function BikeObsessionCard({ item }) {
 
   useEffect(() => {
     const sync = () => {
-      setSecretsReady(canAccessSecrets());
-      setSecretsKeys(foundSecretsKeyCount());
+      setBeyondReady(canAccessBeyond());
+      setBeyondKeys(foundBeyondKeyCount());
     };
     sync();
     window.addEventListener('easter-egg-found', sync);
-    return () => window.removeEventListener('easter-egg-found', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('easter-egg-found', sync);
+      window.removeEventListener('storage', sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -136,9 +151,15 @@ function BikeObsessionCard({ item }) {
           onKeyDown={onTitleKeyDown}
           aria-expanded={open}
           aria-controls={overlayId}
-          aria-label={item.title}
+          aria-label={`${item.title}, knock three times`}
+          title="Knock three times"
         >
-          {item.title}
+          <span>{item.title}</span>
+          {!open && tapCount > 0 && (
+            <span className="about__knock-count" aria-live="polite">
+              {tapCount}/3
+            </span>
+          )}
         </button>
       </h3>
       <p className="about__obsession-desc">{item.description}</p>
@@ -153,9 +174,9 @@ function BikeObsessionCard({ item }) {
         <div className="about__obsession-reveal-inner">
           <p className="about__egg-label">What you found</p>
           <p className="about__egg-congrats">
-            {secretsKeys >= 2
+            {beyondKeys >= 2
               ? 'You found 2 of 2.'
-              : `You found ${Math.max(secretsKeys, 1)} of 2.`}
+              : `You found ${Math.max(beyondKeys, 1)} of 2.`}
           </p>
           <p className="about__egg-label about__egg-label--stats">Ride log</p>
           <dl className="about__ride-stats">
@@ -167,17 +188,19 @@ function BikeObsessionCard({ item }) {
             ))}
           </dl>
           <p className="about__egg-clue">
-            {secretsReady ? (
+            {beyondReady ? (
               <>
-                Both found. The door is at{' '}
-                <Link to="/secrets" className="about__egg-link">
-                  secrets
+                Both found. Step into{' '}
+                <Link to="/beyond" className="about__egg-link">
+                  Beyond →
                 </Link>
-                .
               </>
             ) : (
               <>
-                Blog tucks the other key behind a pinned ribbon.
+                <Link to="/blog" className="about__egg-link">
+                  Blog
+                </Link>{' '}
+                tucks the other key behind a pinned ribbon you can pull down.
               </>
             )}
           </p>

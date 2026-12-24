@@ -4,16 +4,17 @@
   margin-top: 0;
 }
 
-.section-page:has(.contact-page) .section-page__hero-wrap {
-  width: min(94%, 58rem);
-  max-width: 58rem;
+.contact-page__inner {
+  width: var(--container-width-lg);
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0;
 }
 
-.contact-page__inner {
-  width: min(94%, 58rem);
-  max-width: 58rem;
-  margin: 0 auto;
-  padding: 0 1.25rem;
+@media screen and (max-width: 1024px) {
+  .contact-page__inner {
+    width: var(--container-width-md);
+  }
 }
 
 .section-page__content .contact-page {
@@ -203,23 +204,25 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--color-primary);
+  color: var(--color-light);
   font-size: var(--font-size-small);
   text-decoration: none;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.78rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.35rem;
-  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+  border-radius: var(--radius-control);
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
 }
 
 .contact-page__link:hover {
-  color: var(--color-white);
-  border-color: var(--color-white);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
 }
 
 @media screen and (max-width: 600px) {
   .contact-page__inner {
-    padding: 0 1.1rem;
+    width: var(--container-width-sm);
+    padding: 0;
   }
 
   .contact-page__collab {

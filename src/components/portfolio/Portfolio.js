@@ -1,8 +1,8 @@
 import './Portfolio.css';
-import IMG1 from '../../assets/Bike.jpg';
-import IMG2 from '../../assets/Sarus.jpg';
-import IMG3 from '../../assets/Bean.jpg';
-import IMG4 from '../../assets/Gym.jpg';
+import IMG1 from '../../assets/Bike.webp';
+import IMG2 from '../../assets/Sarus.webp';
+import IMG3 from '../../assets/Bean.webp';
+import IMG4 from '../../assets/Gym.webp';
 
 const STORIES = [
   {

@@ -7,10 +7,10 @@ import { useTheme } from '../../theme/useTheme';
 const LOGO_SRC = `${process.env.PUBLIC_URL}/Logo.png`;
 
 const NAV_ITEMS = [
-  { id: 'about', label: 'About Me', to: '/about' },
-  { id: 'work', label: 'Work & Life', to: '/work' },
-  { id: 'blog', label: 'Blog', to: '/blog' },
-  { id: 'contact', label: 'Say Hi', to: '/contact' },
+  { id: 'about', label: 'About', to: '/about' },
+  { id: 'work', label: 'Works', to: '/work' },
+  { id: 'blog', label: 'Blogs', to: '/blog' },
+  { id: 'contact', label: 'Contact', to: '/contact' },
 ];
 
 const MOBILE_NAV_ITEMS = [
@@ -48,39 +48,21 @@ const Nav = () => {
       <div className="container nav__bar">
         <Link
           to="/"
-          className={`nav__logo-home${!isHome && !menuOpen ? ' nav__logo-home--return' : ''}`}
+          className="nav__logo-home"
           onClick={closeMenu}
           aria-label="Home"
         >
-          {!isHome && !menuOpen && (
-            <span className="nav__logo-home-return" aria-hidden>
-              ←
-            </span>
-          )}
           <img src={LOGO_SRC} alt="" className="nav__logo" width={32} height={32} aria-hidden />
-          {!isHome && !menuOpen && (
-            <span className="nav__logo-home-label">Home</span>
-          )}
         </Link>
 
         <nav className="nav__desktop" aria-label="Primary navigation">
           <Link
             to="/"
-            className={`nav__brand${!isHome ? ' nav__brand--return' : ''}`}
+            className="nav__brand"
             onClick={closeMenu}
             aria-label="Home"
-            title={isHome ? undefined : 'Home'}
           >
-            {!isHome && (
-              <span className="nav__brand-return" aria-hidden>
-                ←
-              </span>
-            )}
             <img src={LOGO_SRC} alt="" className="nav__logo" width={32} height={32} aria-hidden />
-            <span className="nav__brand-copy">
-              <span className="nav__brand-text">Vatsal Verma</span>
-              <span className="nav__brand-hint">Home</span>
-            </span>
           </Link>
 
           <div className="nav__actions">
@@ -135,7 +117,6 @@ const Nav = () => {
         className={`nav__mobile${menuOpen ? ' is-open' : ''}`}
         aria-hidden={!menuOpen}
       >
-        <p className="nav__mobile-home">Vatsal Verma</p>
         <ul className="nav__mobile-list">
           {MOBILE_NAV_ITEMS.map(({ id, label, to }) => {
             const isActive = isPathActive(to);

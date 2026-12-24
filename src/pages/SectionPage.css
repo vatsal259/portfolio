@@ -15,6 +15,7 @@
 }
 
 .section-page__hero-wrap {
+  max-width: 60rem;
   padding: 0;
 }
 

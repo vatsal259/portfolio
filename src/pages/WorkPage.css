@@ -1,9 +1,10 @@
 /* WorkPage - compact, minimal */
 
 .work-page {
+    width: var(--container-width-lg);
     max-width: 60rem;
     margin: 0 auto;
-    padding: 0 1.5rem;
+    padding: 0;
 }
 
 .work-page section {
@@ -112,7 +113,8 @@
 
 @media screen and (max-width: 1024px) {
     .work-page {
-        padding: 0 1.25rem;
+        width: var(--container-width-md);
+        padding: 0;
     }
 
     .work-page .projects__item {
@@ -131,7 +133,8 @@
 
 @media screen and (max-width: 600px) {
     .work-page {
-        padding: 0 1.1rem;
+        width: var(--container-width-sm);
+        padding: 0;
     }
 
     .work-page section + section {

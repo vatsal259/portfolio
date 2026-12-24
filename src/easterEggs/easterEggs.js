@@ -22,7 +22,7 @@ export function markEggFound(id) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(found));
   } catch {
-    // Quota or private browsing egg still works for this session.
+    // Quota or private browsing - egg still works for this session.
   }
   window.dispatchEvent(new CustomEvent('easter-egg-found', { detail: { id } }));
 }
@@ -31,14 +31,14 @@ export function isEggFound(id) {
   return Boolean(readFound()[id]);
 }
 
-export function canAccessSecrets() {
+export function canAccessBeyond() {
   return (
     isEggFound(EASTER_EGGS.bookmark) && isEggFound(EASTER_EGGS.bike)
   );
 }
 
-/** Keys that unlock /secrets (bookmark + bike only). */
-export function foundSecretsKeyCount() {
+/** Keys that unlock /beyond (bookmark + bike only). */
+export function foundBeyondKeyCount() {
   let count = 0;
   if (isEggFound(EASTER_EGGS.bookmark)) count += 1;
   if (isEggFound(EASTER_EGGS.bike)) count += 1;
