@@ -3,7 +3,7 @@
   <channel>
     <title>Vatsal Verma Blog</title>
     <link>https://www.vatsalverma.in/blog/</link>
-    <description>I&apos;m Vatsal Verma, a software engineer in India. My work, projects, blogs, and life outside code.</description>
+    <description>I&apos;m Vatsal Verma, a software engineer. My work, projects, blogs, and life outside code.</description>
     <language>en-in</language>
     <managingEditor>vatsalverma999@gmail.com (Vatsal Verma)</managingEditor>
     <atom:link href="https://www.vatsalverma.in/rss.xml" rel="self" type="application/rss+xml"/>
