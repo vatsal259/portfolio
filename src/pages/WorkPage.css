@@ -2,7 +2,7 @@
 
 .work-page {
     width: var(--container-width-lg);
-    max-width: 60rem;
+    max-width: var(--container-max-width);
     margin: 0 auto;
     padding: 0;
 }
@@ -64,8 +64,8 @@
 }
 
 .work-page .projects__item {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-    column-gap: 1.6rem;
+    grid-template-columns: minmax(0, clamp(18rem, 25vw, 24rem)) minmax(0, 1fr);
+    column-gap: 1.85rem;
     align-items: start;
 }
 

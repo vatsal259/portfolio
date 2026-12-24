@@ -6,7 +6,7 @@
 
 .contact-page__inner {
   width: var(--container-width-lg);
-  max-width: 60rem;
+  max-width: var(--container-max-width);
   margin: 0 auto;
   padding: 0;
 }

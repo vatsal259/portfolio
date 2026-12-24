@@ -54,9 +54,10 @@
     --font-size-h2: var(--font-size-section);
     --font-size-h3: var(--font-size-card);
 
-    --container-width-lg: 75%;
-    --container-width-md: 86%;
-    --container-width-sm: 90%;
+    --container-width-lg: 88%;
+    --container-width-md: 90%;
+    --container-width-sm: 92%;
+    --container-max-width: 92rem;
 }
 
 [data-theme="light"] {

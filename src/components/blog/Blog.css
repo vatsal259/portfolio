@@ -6,7 +6,7 @@
 
 .blog-page__inner {
   width: var(--container-width-lg);
-  max-width: 60rem;
+  max-width: var(--container-max-width);
   margin: 0 auto;
   padding: 0 0 2.75rem;
 }
@@ -723,6 +723,13 @@
 
 .blog-prose th {
   color: var(--color-white);
+}
+
+@media screen and (min-width: 1280px) {
+  .blog-cards__grid,
+  .blog-pinned__grid--solo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media screen and (max-width: 800px) {
