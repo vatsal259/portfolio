@@ -11,7 +11,7 @@ export const RSS_PATH = '/rss.xml';
 export const RSS_URL = `${SITE_URL}${RSS_PATH}`;
 
 export const DEFAULT_DESCRIPTION =
-  "I'm Vatsal Verma. I work on backend and AI in Java. I ride motorcycles, take photos, drink coffee, and watch movies.";
+  "I'm Vatsal Verma, a software engineer in India. My work, projects, blogs, and life outside code.";
 
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/Logo.png`;
 export const OG_IMAGE_ALT = 'Vatsal Verma';

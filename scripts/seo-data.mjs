@@ -15,7 +15,7 @@ export const INDEX_ROBOTS =
 export const NOINDEX_ROBOTS = 'noindex, nofollow';
 
 export const DEFAULT_DESCRIPTION =
-  "I'm Vatsal Verma. I work on backend and AI in Java. I ride motorcycles, take photos, drink coffee, and watch movies.";
+  "I'm Vatsal Verma, a software engineer in India. My work, projects, blogs, and life outside code.";
 
 export function absoluteUrl(path = '/') {
   if (!path || path === '/') return `${SITE_URL}/`;
@@ -165,7 +165,7 @@ function articleSchema(post) {
 }
 
 const NAV_LINKS =
-  '<nav><a href="/">Home</a> · <a href="/about/">About</a> · <a href="/work/">Work &amp; Life</a> · <a href="/blog/">Blog</a> · <a href="/contact/">Contact</a></nav>';
+  '<nav><a href="/">Home</a> · <a href="/about/">About</a> · <a href="/work/">Works</a> · <a href="/blog/">Blogs</a> · <a href="/contact/">Contact</a></nav>';
 
 const BLOG_LIST_HTML = BLOG_POSTS.map(
   (post) =>
